@@ -5,6 +5,14 @@
 
 ---
 
+## Padrão de comentários do projeto
+
+O barema (D3) pede que os comentários expliquem **regras de negócio não óbvias, sem comentar o óbvio**. Por isso:
+- **No código:** Javadoc nas classes e só nos campos/métodos que têm regra (RN), restrição importante ou campo controlado pelo sistema.
+- **Neste arquivo:** a explicação didática completa (o que faz cada anotação, cada configuração, cada linha importante).
+
+---
+
 ## Parte 1 — Back-end base
 
 ### 1.1 Como o projeto foi criado
@@ -52,3 +60,52 @@ Esse arquivo **não é o banco**: é a configuração que diz ao Spring qual ban
 Na apresentação, o professor confere no banco o que a API gravou: é por aqui.
 
 **Como saber se a configuração foi aplicada:** no log aparece `url=jdbc:h2:mem:limiardb`. Se aparecer um nome aleatório (`jdbc:h2:mem:40c6161e-...`), o arquivo não foi salvo ou o servidor não foi reiniciado.
+
+### 1.4 Enums e entidades (pacote `com.uneb.lp3.limiar.model`)
+
+**Entidade** = classe Java que vira tabela no banco (`@Entity`). Cada campo vira coluna.
+**Enum** = lista fechada de valores (status, categoria…). Garante que só valores válidos entram (RNF09).
+
+**Enums (`model/enums`)**
+| Enum | Valores | Usado em |
+|---|---|---|
+| `StatusCurso` | RASCUNHO, PUBLICADO, ARQUIVADO | `Curso.status` (RN01: só PUBLICADO aceita matrícula; RN04: arquivar em vez de excluir) |
+| `CategoriaCurso` | FUNDAMENTOS, MESTRAGEM, PERSONAGENS, CENARIOS, SISTEMAS | `Curso.categoria` e filtro do catálogo |
+| `TipoAula` | VIDEO, TEXTO | `Aula.tipo` (VIDEO → `conteudo` é URL; TEXTO → `conteudo` é o texto) |
+| `Alternativa` | A, B, C, D | `Questao.respostaCorreta` e resposta do aluno no quiz |
+| `SituacaoMatricula` | EM_ANDAMENTO, CONCLUIDO | Só no "Meus cursos"; **não é gravado**, é calculado (RN03) |
+
+**Entidades e relacionamentos**
+```
+Instrutor 1───N Curso 1───N Modulo 1───N Aula
+                  │             └────N Questao
+Aluno 1───N Matricula N───1 Curso
+            Matricula 1───N AulaConcluida N───1 Aula
+            Matricula 1───N ResultadoQuiz N───1 Modulo
+```
+| Entidade | Campos principais | Restrições importantes |
+|---|---|---|
+| `Instrutor` | nome, email | email único |
+| `Aluno` | nome, email | email único |
+| `Curso` | titulo, descricao, cargaHoraria, categoria, status, instrutor, modulos | status começa RASCUNHO |
+| `Modulo` | titulo, ordem, curso, aulas, questoes | aulas ordenadas por `ordem` |
+| `Aula` | titulo, ordem, tipo, conteudo, duracaoMinutos, modulo | (modulo, ordem) único → RN04 |
+| `Questao` | enunciado, alternativaA..D, respostaCorreta, modulo | resposta correta nunca vai para o front |
+| `Matricula` | aluno, curso, dataMatricula | (aluno, curso) único → RN01 |
+| `AulaConcluida` | matricula, aula, dataConclusao | (matricula, aula) único → RN02 |
+| `ResultadoQuiz` | matricula, modulo, nota (0–100), dataRealizacao | (matricula, modulo) único; refazer o quiz atualiza a nota |
+
+**Anotações que aparecem em todas**
+| Anotação | O que faz |
+|---|---|
+| `@Entity` | A classe vira tabela |
+| `@Id` + `@GeneratedValue` | Chave primária gerada pelo banco |
+| `@Column(length, nullable, unique)` | Tamanho máximo, obrigatório, sem repetição |
+| `@Enumerated(EnumType.STRING)` | Grava o nome do enum ("PUBLICADO"), não um número |
+| `@ManyToOne` + `@JoinColumn` | Lado "muitos": cria a chave estrangeira (ex.: `curso_id`). É o **lado dono** |
+| `@OneToMany(mappedBy=...)` | Lado "um": só aponta para o campo dono; `cascade` + `orphanRemoval` apagam os filhos junto |
+| `@OrderBy("ordem ASC")` | A lista vem ordenada |
+| `@Table(uniqueConstraints=...)` | Impede repetição de uma combinação de colunas no banco |
+| `@Getter @Setter @NoArgsConstructor` (Lombok) | Gera getters, setters e construtor vazio. Não usamos `@Data` para evitar loop com relacionamentos |
+
+**Por que progresso e situação não são colunas?** São calculados a partir de `AulaConcluida` e `ResultadoQuiz` sempre que alguém consulta. Assim nunca ficam desatualizados.
