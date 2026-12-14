@@ -109,3 +109,39 @@ Aluno 1───N Matricula N───1 Curso
 | `@Getter @Setter @NoArgsConstructor` (Lombok) | Gera getters, setters e construtor vazio. Não usamos `@Data` para evitar loop com relacionamentos |
 
 **Por que progresso e situação não são colunas?** São calculados a partir de `AulaConcluida` e `ResultadoQuiz` sempre que alguém consulta. Assim nunca ficam desatualizados.
+
+### 1.5 Exceções e tratamento global de erros
+
+**Objetivo (RNF13, RNF18, RNF19; barema E3):** todo erro da API volta como JSON, com o código HTTP certo e mensagem em português, sem stack trace.
+
+**Arquivos**
+| Arquivo | Pacote | Papel |
+|---|---|---|
+| `ErroResposta` | `dto` | Formato do JSON de erro: `status`, `mensagem`, `erros` (lista por campo). É um `record` (classe só de dados, imutável) |
+| `RegistroNaoEncontradoException` | `exception` | O service lança quando o `findById` não acha o registro → **404** |
+| `RegraNegocioException` | `exception` | O service lança quando uma RN é violada → **409** |
+| `TratadorGlobalExcecoes` | `exception` | `@RestControllerAdvice`: captura as exceções de todos os controllers e monta a resposta |
+
+**Como funciona o caminho de um erro**
+1. O controller chama o service.
+2. O service encontra um problema e lança, por exemplo, `throw new RegraNegocioException("Só é possível matricular-se em curso publicado.")`.
+3. A exceção "sobe" sem nenhum `try/catch`.
+4. O `@RestControllerAdvice` procura o método com `@ExceptionHandler` daquela exceção.
+5. Esse método devolve o `ErroResposta`; o `@ResponseStatus` define o código HTTP.
+
+**Tabela de códigos**
+| Situação | Exceção | Código |
+|---|---|---|
+| Registro não existe | `RegistroNaoEncontradoException` | 404 |
+| Regra de negócio violada | `RegraNegocioException` | 409 |
+| Campo inválido no corpo (`@Valid` + `@NotBlank`, `@Size`…) | `MethodArgumentNotValidException` | 400 |
+| Id inválido na URL (`@Positive`) | `HandlerMethodValidationException` / `ConstraintViolationException` | 400 |
+| Tipo errado na URL (`/api/cursos/abc`) | `MethodArgumentTypeMismatchException` | 400 |
+| JSON malformado ou enum inexistente | `HttpMessageNotReadableException` | 400 |
+| Restrição do banco (unique/FK) | `DataIntegrityViolationException` | 409 |
+| URL inexistente / método errado | erros do Spring (`ErrorResponse`) | 404 / 405 / 415 |
+| Qualquer outro | `Exception` | 500 (stack trace só no log do servidor) |
+
+**`spring.web.error.include-stacktrace=never`** no `application.properties` (no Spring Boot 4 substitui o antigo `server.error.include-stacktrace`): garante que o Spring nunca inclua o stack trace na resposta (RNF19).
+
+**`@Slf4j` (Lombok):** cria o objeto `log`, usado para registrar o erro 500 no terminal do servidor.
