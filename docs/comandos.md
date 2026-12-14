@@ -6,6 +6,25 @@
 
 ---
 
+## 0. Em qual pasta rodar cada comando
+
+Antes de rodar, olhe o **final do caminho** no prompt do terminal.
+
+| Comando | Onde rodar | O prompt termina em |
+|---|---|---|
+| `mvn ...` | pasta `backend` (onde está o `pom.xml`) | `\backend>` |
+| `git ...` | raiz do projeto | `\limiar-da-taverna>` |
+| `npm ...` / `ng ...` (Parte 2) | pasta `frontend` | `\frontend>` |
+
+Para trocar de pasta: `cd backend` / `cd frontend` (entrar) e `cd ..` (voltar para a raiz).
+
+Erros típicos de pasta errada:
+- `there is no POM in this directory` → rodou `mvn` fora de `backend`.
+- `not a git repository` → saiu do projeto (ex.: `cd ..` estando na raiz). Volte com `cd limiar-da-taverna`.
+- `Não é possível localizar o caminho ...\backend\backend` → já estava em `backend` e rodou `cd backend` de novo.
+
+---
+
 ## 1. Git — rotina de trabalho
 
 | Quando | Comando |
@@ -99,3 +118,5 @@ O back precisa estar rodando (`mvn spring-boot:run`).
 | `Repository not found` no clone | Use o endereço copiado do botão verde **Code** do GitHub |
 | Caminho com espaços dá erro no `cd` | Coloque entre aspas: `cd "C:\pasta com espaco"` |
 | Terminal "travado" com `Deseja finalizar o arquivo em lotes (S/N)?` | Digite **S** e Enter |
+| `there is no POM in this directory` | Rode o `mvn` dentro de `backend` (ver seção 0) |
+| `not a git repository` | Volte para a raiz do projeto (ver seção 0) |

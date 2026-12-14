@@ -1,0 +1,15 @@
+meta {
+  name: 09 Erro - curso inexistente
+  type: http
+  seq: 9
+}
+
+get {
+  url: http://localhost:8080/api/cursos/999
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 404 'Registro não encontrado: Curso com id 999.'
+}

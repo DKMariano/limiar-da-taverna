@@ -1,0 +1,21 @@
+meta {
+  name: 01 Listar cursos
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/api/cursos?pagina=0&tamanho=10
+  body: none
+  auth: none
+}
+
+params:query {
+  pagina: 0
+  tamanho: 10
+}
+
+docs {
+  Lista paginada, ordenada por título.
+  Esperado: 200, com conteudo (6 cursos), pagina, tamanho, totalElementos e totalPaginas.
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 04 Criar curso
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:8080/api/cursos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Narrando terror na mesa",
+    "descricao": "Como criar tensão e medo nas sessões de RPG.",
+    "cargaHoraria": 4,
+    "categoria": "MESTRAGEM",
+    "instrutorId": 2
+  }
+}
+
+docs {
+  Esperado: 201. O curso novo nasce com status RASCUNHO.
+}

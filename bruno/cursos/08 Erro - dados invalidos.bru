@@ -1,0 +1,26 @@
+meta {
+  name: 08 Erro - dados invalidos
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:8080/api/cursos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "",
+    "descricao": "",
+    "cargaHoraria": -1,
+    "categoria": null,
+    "instrutorId": null
+  }
+}
+
+docs {
+  Validação do DTO (@Valid).
+  Esperado: 400 com a lista de erros por campo, em português.
+}

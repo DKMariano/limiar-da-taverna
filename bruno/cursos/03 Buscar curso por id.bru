@@ -1,0 +1,15 @@
+meta {
+  name: 03 Buscar curso por id
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:8080/api/cursos/1
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 200 com os dados do curso 1 e o nome do instrutor.
+}

@@ -1,0 +1,16 @@
+meta {
+  name: 07 Excluir curso
+  type: http
+  seq: 7
+}
+
+delete {
+  url: http://localhost:8080/api/cursos/6
+  body: none
+  auth: none
+}
+
+docs {
+  Curso 6 não tem matrículas.
+  Esperado: 204 (sem corpo). Depois, GET /api/cursos/6 deve dar 404.
+}

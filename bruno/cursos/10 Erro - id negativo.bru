@@ -1,0 +1,16 @@
+meta {
+  name: 10 Erro - id negativo
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://localhost:8080/api/cursos/-1
+  body: none
+  auth: none
+}
+
+docs {
+  Validação do id (@Positive).
+  Esperado: 400 'Parâmetro inválido.'
+}

@@ -1,0 +1,22 @@
+meta {
+  name: 02 Listar com filtros
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8080/api/cursos?titulo=mesa&categoria=MESTRAGEM&status=PUBLICADO
+  body: none
+  auth: none
+}
+
+params:query {
+  titulo: mesa
+  categoria: MESTRAGEM
+  status: PUBLICADO
+}
+
+docs {
+  Filtros executados no banco (RNF14).
+  Esperado: 200, só 'Mestrando sua primeira mesa'.
+}

@@ -1,0 +1,22 @@
+meta {
+  name: 06 Publicar curso
+  type: http
+  seq: 6
+}
+
+put {
+  url: http://localhost:8080/api/cursos/5/status
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "PUBLICADO"
+  }
+}
+
+docs {
+  Muda o status do curso 5 de RASCUNHO para PUBLICADO.
+  Esperado: 200 com status PUBLICADO.
+}

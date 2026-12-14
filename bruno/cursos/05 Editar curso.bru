@@ -1,0 +1,25 @@
+meta {
+  name: 05 Editar curso
+  type: http
+  seq: 5
+}
+
+put {
+  url: http://localhost:8080/api/cursos/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Primeiros passos no RPG de mesa (2a edição)",
+    "descricao": "Versão revisada do curso introdutório.",
+    "cargaHoraria": 7,
+    "categoria": "FUNDAMENTOS",
+    "instrutorId": 1
+  }
+}
+
+docs {
+  Esperado: 200. O mesmo curso (id 1) é alterado; nenhum curso novo é criado.
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 12 Erro - instrutor inexistente
+  type: http
+  seq: 12
+}
+
+post {
+  url: http://localhost:8080/api/cursos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Curso teste",
+    "descricao": "Teste de instrutor inexistente.",
+    "cargaHoraria": 2,
+    "categoria": "SISTEMAS",
+    "instrutorId": 999
+  }
+}
+
+docs {
+  Esperado: 404 'Registro não encontrado: Instrutor com id 999.'
+}

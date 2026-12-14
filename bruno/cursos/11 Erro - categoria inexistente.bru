@@ -1,0 +1,26 @@
+meta {
+  name: 11 Erro - categoria inexistente
+  type: http
+  seq: 11
+}
+
+post {
+  url: http://localhost:8080/api/cursos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Curso teste",
+    "descricao": "Teste de categoria inválida.",
+    "cargaHoraria": 2,
+    "categoria": "TERROR",
+    "instrutorId": 1
+  }
+}
+
+docs {
+  Valor fora do enum CategoriaCurso.
+  Esperado: 400 'Corpo da requisição inválido...'
+}

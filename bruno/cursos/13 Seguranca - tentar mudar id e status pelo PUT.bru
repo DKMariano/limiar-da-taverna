@@ -1,0 +1,29 @@
+meta {
+  name: 13 Seguranca - tentar mudar id e status pelo PUT
+  type: http
+  seq: 13
+}
+
+put {
+  url: http://localhost:8080/api/cursos/2
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "id": 99,
+    "status": "ARQUIVADO",
+    "titulo": "Mestrando sua primeira mesa",
+    "descricao": "Como preparar e conduzir uma sessão do início ao fim.",
+    "cargaHoraria": 10,
+    "categoria": "MESTRAGEM",
+    "instrutorId": 2
+  }
+}
+
+docs {
+  RNF27 / barema F3: campos controlados pelo sistema são ignorados.
+  Esperado: 200 com id 2 e status PUBLICADO (não muda para 99 nem para ARQUIVADO).
+  Se a API responder 400 por campo desconhecido, também está seguro: o campo foi rejeitado.
+}
