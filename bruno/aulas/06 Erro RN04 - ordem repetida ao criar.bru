@@ -1,0 +1,26 @@
+meta {
+  name: 06 Erro RN04 - ordem repetida ao criar
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:8080/api/modulos/1/aulas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Aula repetida",
+    "ordem": 1,
+    "tipo": "TEXTO",
+    "conteudo": "Tentando ocupar a ordem 1, que já é da aula 1.",
+    "duracaoMinutos": 5
+  }
+}
+
+docs {
+  RN04: a ordem da aula é única dentro do módulo.
+  Esperado: 409 'Já existe uma aula com a ordem 1 neste módulo. A ordem das aulas deve ser única no módulo.'
+}

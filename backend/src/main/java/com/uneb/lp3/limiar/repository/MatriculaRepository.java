@@ -20,4 +20,14 @@ public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
      * @return {@code true} se houver pelo menos uma matrícula no curso
      */
     boolean existsByCursoId(Long cursoId);
+
+    /**
+     * RN01 (Integrante 4): o aluno já tem matrícula neste curso?
+     * Consulta gerada pelo nome: "existe matrícula com aluno.id = ? e curso.id = ?".
+     *
+     * @param alunoId id do aluno
+     * @param cursoId id do curso
+     * @return {@code true} se o aluno já estiver matriculado no curso
+     */
+    boolean existsByAlunoIdAndCursoId(Long alunoId, Long cursoId);
 }

@@ -1,0 +1,26 @@
+meta {
+  name: 09 Erro - tipo inexistente
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://localhost:8080/api/modulos/1/aulas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Aula em áudio",
+    "ordem": 4,
+    "tipo": "PODCAST",
+    "conteudo": "https://exemplo.com/audio",
+    "duracaoMinutos": 7
+  }
+}
+
+docs {
+  PODCAST não existe no enum TipoAula (só VIDEO e TEXTO).
+  Esperado: 400 'Corpo da requisição inválido...'
+}

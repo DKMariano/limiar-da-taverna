@@ -1,0 +1,16 @@
+meta {
+  name: 05 Excluir aula
+  type: http
+  seq: 5
+}
+
+delete {
+  url: http://localhost:8080/api/aulas/10
+  body: none
+  auth: none
+}
+
+docs {
+  Rode a 03 antes (ela cria a aula 10).
+  Esperado: 204 (sem corpo). Depois, GET /api/aulas/10 deve dar 404.
+}

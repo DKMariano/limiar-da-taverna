@@ -1,0 +1,16 @@
+meta {
+  name: 02 Buscar por titulo
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8080/api/catalogo?titulo=mesa
+  body: none
+  auth: none
+}
+
+docs {
+  Busca no banco, sem diferenciar maiúsculas.
+  Esperado: 200 com 2 cursos: 'Mestrando sua primeira mesa' e 'Primeiros passos no RPG de mesa'.
+}

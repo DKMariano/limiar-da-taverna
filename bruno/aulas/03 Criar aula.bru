@@ -1,0 +1,27 @@
+meta {
+  name: 03 Criar aula
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8080/api/modulos/1/aulas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Rolando a primeira cena",
+    "ordem": 3,
+    "tipo": "VIDEO",
+    "conteudo": "https://www.youtube.com/watch?v=limiar-primeira-cena",
+    "duracaoMinutos": 11
+  }
+}
+
+docs {
+  Ordem 3 ainda está livre no módulo 1.
+  Esperado: 201. A aula nova recebe o id 10 (os ids 1 a 9 vêm dos dados iniciais).
+  Confira no H2: SELECT * FROM AULA WHERE MODULO_ID = 1;
+}

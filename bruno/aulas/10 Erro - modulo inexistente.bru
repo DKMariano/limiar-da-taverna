@@ -1,0 +1,25 @@
+meta {
+  name: 10 Erro - modulo inexistente
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://localhost:8080/api/modulos/999/aulas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Aula perdida",
+    "ordem": 1,
+    "tipo": "TEXTO",
+    "conteudo": "Módulo que não existe.",
+    "duracaoMinutos": 5
+  }
+}
+
+docs {
+  Esperado: 404 'Registro não encontrado: Módulo com id 999.'
+}

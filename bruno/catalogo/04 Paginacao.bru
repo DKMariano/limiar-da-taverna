@@ -1,0 +1,15 @@
+meta {
+  name: 04 Paginacao
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:8080/api/catalogo?pagina=0&tamanho=2
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 200 com 2 cursos no conteudo, tamanho 2, totalElementos 4 e totalPaginas 2.
+}

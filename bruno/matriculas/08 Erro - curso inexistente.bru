@@ -1,0 +1,22 @@
+meta {
+  name: 08 Erro - curso inexistente
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:8080/api/matriculas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "alunoId": 1,
+    "cursoId": 999
+  }
+}
+
+docs {
+  Esperado: 404 'Registro não encontrado: Curso com id 999.'
+}

@@ -1,0 +1,17 @@
+meta {
+  name: 01 Listar catalogo
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/api/catalogo
+  body: none
+  auth: none
+}
+
+docs {
+  RF03: só cursos PUBLICADOS, ordenados por título.
+  Esperado: 200 com os cursos 1 a 4. O curso 5 (RASCUNHO) e o 6 (ARQUIVADO) não aparecem.
+  Obs.: se a cursos/06 já tiver rodado (ela publica o curso 5), ele também aparece.
+}

@@ -1,0 +1,15 @@
+meta {
+  name: 08 Erro - tamanho invalido
+  type: http
+  seq: 8
+}
+
+get {
+  url: http://localhost:8080/api/catalogo?tamanho=0
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 400 'Parâmetro inválido.' com 'O tamanho mínimo da página é 1.'
+}

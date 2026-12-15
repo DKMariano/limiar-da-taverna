@@ -1,0 +1,23 @@
+meta {
+  name: 06 Erro - dados invalidos
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:8080/api/matriculas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "alunoId": null,
+    "cursoId": -1
+  }
+}
+
+docs {
+  Validação do DTO (@Valid).
+  Esperado: 400 com os erros de alunoId e cursoId, em português.
+}

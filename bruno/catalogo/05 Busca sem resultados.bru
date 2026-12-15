@@ -1,0 +1,16 @@
+meta {
+  name: 05 Busca sem resultados
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:8080/api/catalogo?titulo=dragao
+  body: none
+  auth: none
+}
+
+docs {
+  Estado vazio.
+  Esperado: 200 com conteudo [] e totalElementos 0.
+}

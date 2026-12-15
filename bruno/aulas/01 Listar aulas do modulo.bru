@@ -1,0 +1,15 @@
+meta {
+  name: 01 Listar aulas do modulo
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/api/modulos/1/aulas
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 200 com as 2 aulas do módulo 1, em ordem (1 VIDEO e 2 TEXTO).
+}

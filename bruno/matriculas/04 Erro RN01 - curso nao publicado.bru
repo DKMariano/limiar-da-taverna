@@ -1,0 +1,23 @@
+meta {
+  name: 04 Erro RN01 - curso nao publicado
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:8080/api/matriculas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "alunoId": 1,
+    "cursoId": 5
+  }
+}
+
+docs {
+  Curso 5 está RASCUNHO (rode a 03 antes).
+  Esperado: 409 'Só é possível matricular-se em curso PUBLICADO. Este curso está RASCUNHO.'
+}

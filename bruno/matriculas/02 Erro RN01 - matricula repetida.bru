@@ -1,0 +1,23 @@
+meta {
+  name: 02 Erro RN01 - matricula repetida
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8080/api/matriculas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "alunoId": 1,
+    "cursoId": 1
+  }
+}
+
+docs {
+  Ana (aluno 1) já está no curso 1 (dados iniciais).
+  Esperado: 409 'O aluno já está matriculado neste curso.'
+}

@@ -1,0 +1,15 @@
+meta {
+  name: 01 Listar modulos do curso
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/api/cursos/1/modulos
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 200 com os 2 módulos do curso 1, em ordem ("O que é RPG" e "Dados e fichas").
+}

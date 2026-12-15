@@ -1,0 +1,17 @@
+meta {
+  name: 05 Erro RN04 - excluir curso com matricula
+  type: http
+  seq: 5
+}
+
+delete {
+  url: http://localhost:8080/api/cursos/1
+  body: none
+  auth: none
+}
+
+docs {
+  RN04, primeira parte (CursoService): o curso 1 tem matrículas.
+  Esperado: 409 'Curso com matrículas não pode ser excluído. Altere o status para ARQUIVADO.'
+  O curso continua no banco: GET /api/cursos/1 dá 200.
+}

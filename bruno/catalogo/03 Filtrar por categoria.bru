@@ -1,0 +1,16 @@
+meta {
+  name: 03 Filtrar por categoria
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:8080/api/catalogo?categoria=MESTRAGEM
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 200 só com 'Mestrando sua primeira mesa'.
+  'Improviso para mestres' também é MESTRAGEM, mas está ARQUIVADO: não aparece.
+}

@@ -1,0 +1,23 @@
+meta {
+  name: 03 Preparar - deixar curso 5 em RASCUNHO
+  type: http
+  seq: 3
+}
+
+put {
+  url: http://localhost:8080/api/cursos/5/status
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "RASCUNHO"
+  }
+}
+
+docs {
+  Preparação para a 04: a requisição cursos/06 publica o curso 5.
+  Aqui ele volta a RASCUNHO, para a 04 dar o mesmo resultado rodando sozinha ou com a coleção inteira.
+  Esperado: 200 com status RASCUNHO.
+}

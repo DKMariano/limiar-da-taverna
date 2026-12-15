@@ -1,0 +1,25 @@
+meta {
+  name: 09 Seguranca - tentar mudar id e curso pelo PUT
+  type: http
+  seq: 9
+}
+
+put {
+  url: http://localhost:8080/api/modulos/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "id": 50,
+    "cursoId": 2,
+    "titulo": "O que é RPG",
+    "ordem": 1
+  }
+}
+
+docs {
+  Segurança (RNF27, barema F3): id e cursoId não existem no ModuloEntradaDTO, então são ignorados.
+  Esperado: 200 com id 1 e cursoId 1 (nada mudou de lugar).
+}

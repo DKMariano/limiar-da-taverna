@@ -1,0 +1,28 @@
+meta {
+  name: 11 Seguranca - tentar mudar id e modulo pelo PUT
+  type: http
+  seq: 11
+}
+
+put {
+  url: http://localhost:8080/api/aulas/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "id": 50,
+    "moduloId": 2,
+    "titulo": "Boas-vindas à taverna",
+    "ordem": 1,
+    "tipo": "VIDEO",
+    "conteudo": "https://www.youtube.com/watch?v=limiar-boas-vindas",
+    "duracaoMinutos": 8
+  }
+}
+
+docs {
+  Segurança (RNF27, barema F3): id e moduloId não existem no AulaEntradaDTO, então são ignorados.
+  Esperado: 200 com id 1 e moduloId 1.
+}

@@ -1,0 +1,22 @@
+meta {
+  name: 07 Erro - aluno inexistente
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:8080/api/matriculas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "alunoId": 999,
+    "cursoId": 1
+  }
+}
+
+docs {
+  Esperado: 404 'Registro não encontrado: Aluno com id 999.'
+}

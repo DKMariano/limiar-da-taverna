@@ -1,0 +1,23 @@
+meta {
+  name: 03 Criar modulo
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8080/api/cursos/1/modulos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Primeira aventura",
+    "ordem": 3
+  }
+}
+
+docs {
+  Esperado: 201. O módulo novo recebe o id 7 (os ids 1 a 6 vêm dos dados iniciais) e cursoId 1.
+  Confira no H2: SELECT * FROM MODULO;
+}

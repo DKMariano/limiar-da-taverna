@@ -1,0 +1,25 @@
+meta {
+  name: 01 Matricular aluno
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8080/api/matriculas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "alunoId": 2,
+    "cursoId": 2
+  }
+}
+
+docs {
+  Caio (aluno 2) no curso 2 (PUBLICADO), onde ainda não tem matrícula.
+  Esperado: 201 com id 7 (as matrículas 1 a 6 vêm dos dados iniciais) e dataMatricula = hoje.
+  Confira no H2: SELECT * FROM MATRICULA;
+  Rodando de novo sem reiniciar o servidor, dá 409 (matrícula repetida).
+}

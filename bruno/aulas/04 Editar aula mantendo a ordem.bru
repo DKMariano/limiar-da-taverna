@@ -1,0 +1,26 @@
+meta {
+  name: 04 Editar aula mantendo a ordem
+  type: http
+  seq: 4
+}
+
+put {
+  url: http://localhost:8080/api/aulas/2
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Jogadores, mestre e mesa",
+    "ordem": 2,
+    "tipo": "TEXTO",
+    "conteudo": "Numa mesa de RPG, os jogadores interpretam personagens e o mestre narra o mundo.",
+    "duracaoMinutos": 12
+  }
+}
+
+docs {
+  A aula 2 continua com a ordem 2 (a dela mesma): não é conflito.
+  Esperado: 200 com o título e a duração alterados.
+}

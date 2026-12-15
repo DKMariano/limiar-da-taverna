@@ -1,0 +1,25 @@
+meta {
+  name: 09 Seguranca - tentar definir id e data pelo JSON
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://localhost:8080/api/matriculas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "id": 99,
+    "alunoId": 3,
+    "cursoId": 1,
+    "dataMatricula": "2000-01-01"
+  }
+}
+
+docs {
+  Segurança (RNF27, barema F3): id e dataMatricula não existem no MatriculaEntradaDTO, então são ignorados.
+  Esperado: 201 com id gerado pelo banco (não 99) e dataMatricula = hoje (não 2000-01-01).
+}

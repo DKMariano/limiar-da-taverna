@@ -1,0 +1,26 @@
+meta {
+  name: 08 Erro - dados invalidos
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:8080/api/modulos/1/aulas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "",
+    "ordem": 0,
+    "tipo": null,
+    "conteudo": "",
+    "duracaoMinutos": -5
+  }
+}
+
+docs {
+  Validação do DTO (@Valid).
+  Esperado: 400 com os erros de titulo, ordem, tipo, conteudo e duracaoMinutos, em português.
+}

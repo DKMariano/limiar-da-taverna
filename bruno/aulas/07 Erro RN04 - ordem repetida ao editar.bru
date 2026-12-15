@@ -1,0 +1,26 @@
+meta {
+  name: 07 Erro RN04 - ordem repetida ao editar
+  type: http
+  seq: 7
+}
+
+put {
+  url: http://localhost:8080/api/aulas/2
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Jogadores e mestre",
+    "ordem": 1,
+    "tipo": "TEXTO",
+    "conteudo": "Tentando mover a aula 2 para a ordem 1, que é da aula 1.",
+    "duracaoMinutos": 10
+  }
+}
+
+docs {
+  RN04 também vale na edição.
+  Esperado: 409 com a mesma mensagem da requisição 06. A aula 2 não muda.
+}

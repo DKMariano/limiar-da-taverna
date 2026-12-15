@@ -1,0 +1,22 @@
+meta {
+  name: 04 Editar modulo
+  type: http
+  seq: 4
+}
+
+put {
+  url: http://localhost:8080/api/modulos/2
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Dados, fichas e atributos",
+    "ordem": 2
+  }
+}
+
+docs {
+  Esperado: 200 com o título alterado. Id e curso continuam os mesmos.
+}

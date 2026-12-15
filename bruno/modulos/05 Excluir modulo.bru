@@ -1,0 +1,17 @@
+meta {
+  name: 05 Excluir modulo
+  type: http
+  seq: 5
+}
+
+delete {
+  url: http://localhost:8080/api/modulos/7
+  body: none
+  auth: none
+}
+
+docs {
+  Rode a 03 antes (ela cria o módulo 7).
+  Esperado: 204 (sem corpo). As aulas do módulo seriam excluídas junto (cascade).
+  Depois, GET /api/modulos/7 deve dar 404.
+}
