@@ -18,6 +18,9 @@ public class CursoMapper {
 
     /**
      * Entidade → DTO de saída (o que vai no JSON de resposta).
+     *
+     * @param curso entidade buscada ou salva no banco
+     * @return DTO com os dados do curso e o nome do instrutor
      */
     public CursoSaidaDTO paraSaidaDTO(Curso curso) {
         return new CursoSaidaDTO(

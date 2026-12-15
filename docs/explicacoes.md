@@ -8,7 +8,7 @@
 ## Padrão de comentários do projeto
 
 O barema (D3) pede que os comentários expliquem **regras de negócio não óbvias, sem comentar o óbvio**. Por isso:
-- **No código:** Javadoc nas classes e só nos campos/métodos que têm regra (RN), restrição importante ou campo controlado pelo sistema.
+- **No código:** Javadoc em **todas as classes e todos os métodos**, com `@param` e `@return` quando houver parâmetros ou retorno (inclusive métodos auxiliares). Nos **campos**, Javadoc só quando há regra (RN), restrição importante ou campo controlado pelo sistema. Nada de comentário linha a linha explicando o óbvio.
 - **Neste arquivo:** a explicação didática completa (o que faz cada anotação, cada configuração, cada linha importante).
 
 ---
@@ -145,3 +145,88 @@ Aluno 1───N Matricula N───1 Curso
 **`spring.web.error.include-stacktrace=never`** no `application.properties` (no Spring Boot 4 substitui o antigo `server.error.include-stacktrace`): garante que o Spring nunca inclua o stack trace na resposta (RNF19).
 
 **`@Slf4j` (Lombok):** cria o objeto `log`, usado para registrar o erro 500 no terminal do servidor.
+
+### 1.6 Curso completo (RF01) — o molde do projeto
+
+Todas as outras funcionalidades seguem este mesmo caminho em camadas (MVC):
+
+```
+Cliente (Bruno / Angular)
+   │  JSON
+   ▼
+CursoController   → recebe a requisição, valida (@Valid, @Positive) e chama o service
+   ▼
+CursoService      → regras de negócio (RN04), transação, monta o DTO de resposta
+   ▼
+CursoRepository   → acesso ao banco (Spring Data JPA)
+   ▼
+Banco H2 (tabela CURSO)
+```
+
+**Arquivos**
+| Arquivo | Pacote | Papel |
+|---|---|---|
+| `CursoRepository` | `repository` | `JpaRepository` + consulta JPQL `buscarComFiltros` (título, categoria, status, paginação) |
+| `InstrutorRepository` | `repository` | Buscar o instrutor informado no curso |
+| `MatriculaRepository` | `repository` | `existsByCursoId` para a RN04 (o Integrante 4 completa) |
+| `CursoEntradaDTO` | `dto` | O que o cliente envia no POST/PUT: só campos editáveis + validações |
+| `CursoSaidaDTO` | `dto` | O que a API devolve (inclui id, status e nome do instrutor) |
+| `AlteracaoStatusDTO` | `dto` | Corpo do PUT `/api/cursos/{id}/status` |
+| `PaginaDTO` | `dto` | Formato das listagens paginadas (`conteudo`, `pagina`, `tamanho`, `totalElementos`, `totalPaginas`) |
+| `CursoMapper` | `dto.mapper` | Converte entidade ↔ DTO; copia só os campos editáveis |
+| `CursoService` | `service` | listar, buscarPorId, criar, atualizar, alterarStatus, excluir (RN04) |
+| `CursoController` | `controller` | Endpoints REST de `/api/cursos` |
+| `DadosIniciais` | `config` | `CommandLineRunner`: 5 instrutores e 6 cursos ao subir |
+
+**Endpoints**
+| Método e URL | O que faz | Sucesso |
+|---|---|---|
+| `GET /api/cursos?titulo=&categoria=&status=&pagina=0&tamanho=10` | Lista paginada com filtros opcionais | 200 |
+| `GET /api/cursos/{id}` | Busca um curso | 200 |
+| `POST /api/cursos` | Cria (nasce RASCUNHO) | 201 |
+| `PUT /api/cursos/{id}` | Edita os campos editáveis | 200 |
+| `PUT /api/cursos/{id}/status` | Muda o status | 200 |
+| `DELETE /api/cursos/{id}` | Exclui; com matrícula → 409 (RN04) | 204 |
+
+**Por que dois DTOs (entrada e saída)?** O de entrada não tem `id` nem `status`: assim o cliente não consegue alterar campos controlados pelo sistema pelo JSON (RNF27, barema F3). O de saída mostra tudo, inclusive o nome do instrutor.
+
+**Por que a busca é no banco?** O barema (E2) exige filtros feitos por consulta, e não `findAll()` seguido de filtro em memória. A consulta JPQL usa parâmetros (`:titulo`), nunca texto concatenado (RNF26).
+
+**Como o filtro opcional funciona:** `(:categoria IS NULL OR c.categoria = :categoria)`. Se a categoria não for enviada, ela chega `null` e a condição fica sempre verdadeira.
+
+**Anotações novas**
+| Anotação | O que faz |
+|---|---|
+| `@RestController` + `@RequestMapping("/api/cursos")` | Classe que responde JSON no endereço `/api/cursos` |
+| `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping` | Liga o método ao verbo HTTP |
+| `@PathVariable` | Pega o `{id}` da URL |
+| `@RequestParam` | Pega parâmetros da URL (`?titulo=...`) |
+| `@RequestBody` | Converte o JSON do corpo em DTO |
+| `@Valid` | Executa as validações do DTO (`@NotBlank`, `@Size`, `@Positive`...) |
+| `@ResponseStatus(HttpStatus.CREATED)` | Define o código de sucesso (201, 204) |
+| `@Service` / `@Component` | O Spring cria o objeto e injeta onde for pedido |
+| `@RequiredArgsConstructor` (Lombok) | Gera o construtor com os campos `final` (injeção de dependência) |
+| `@Transactional` | O método roda numa transação; `readOnly = true` nas consultas |
+| `@Query` | Consulta JPQL escrita à mão no repository |
+| `@Configuration` + `@Bean CommandLineRunner` | Código que roda ao iniciar a aplicação (carga inicial) |
+
+**Coleção do Bruno (`bruno/cursos`)**: 13 requisições — 7 de sucesso e 6 de erro/segurança (400, 404, tentativa de alterar id/status pelo PUT). O teste de 409 da RN04 entra quando existir matrícula (Integrante 4).
+
+**Para criar uma funcionalidade nova seguindo o molde:** Repository → DTOs (entrada/saída) → Mapper → Service (regras + `RegistroNaoEncontradoException`/`RegraNegocioException`) → Controller → dados iniciais em `DadosIniciais` → requisições no Bruno.
+
+### 1.7 Consulta de instrutores e alunos
+
+Instrutores e alunos **não têm cadastro pela tela**: vêm só dos dados iniciais. A API só precisa listá-los.
+
+| Endpoint | Para que serve no front | Sucesso |
+|---|---|---|
+| `GET /api/instrutores` | Campo de seleção de instrutor no formulário de curso | 200 |
+| `GET /api/alunos` | Seletor de "aluno atual" na barra superior (não há login) | 200 |
+
+**Arquivos novos:** `InstrutorDTO` e `AlunoDTO` (`dto`), `AlunoRepository` (`repository`), `InstrutorService` e `AlunoService` (`service`), `InstrutorController` e `AlunoController` (`controller`). O `DadosIniciais` ganhou 5 alunos.
+
+**Por que aqui não tem classe Mapper?** São DTOs só de leitura, com 3 campos. A conversão cabe num método estático do próprio record: `InstrutorDTO.de(instrutor)`. Quando houver DTO de entrada (POST/PUT), use uma classe Mapper como o `CursoMapper`.
+
+**`findAll(Sort.by("nome"))`:** busca todos já ordenados pelo banco. Listas curtas (5 registros) não precisam de paginação.
+
+**`.stream().map(InstrutorDTO::de).toList()`:** percorre a lista de entidades e converte cada uma em DTO. `InstrutorDTO::de` é a forma curta de escrever `instrutor -> InstrutorDTO.de(instrutor)`.

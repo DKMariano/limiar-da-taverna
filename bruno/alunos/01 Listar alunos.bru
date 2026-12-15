@@ -1,0 +1,15 @@
+meta {
+  name: 01 Listar alunos
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/api/alunos
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 200 com os 5 alunos em ordem alfabética (id, nome, email).
+}

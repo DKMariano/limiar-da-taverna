@@ -27,6 +27,12 @@ public interface CursoRepository extends JpaRepository<Curso, Long> {
      * no texto da consulta: isso evita SQL injection (RNF26, barema F3).</p>
      *
      * <p>O catálogo (RF03) reaproveita este método passando {@code status = PUBLICADO}.</p>
+     *
+     * @param titulo     trecho do título, ou {@code null} para não filtrar
+     * @param categoria  categoria, ou {@code null} para não filtrar
+     * @param status     status, ou {@code null} para não filtrar
+     * @param paginacao  página, tamanho e ordenação
+     * @return a página de cursos encontrados
      */
     @Query("""
             SELECT c FROM Curso c

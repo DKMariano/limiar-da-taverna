@@ -9,3 +9,4 @@ import com.uneb.lp3.limiar.model.Instrutor;
  */
 public interface InstrutorRepository extends JpaRepository<Instrutor, Long> {
 }
+

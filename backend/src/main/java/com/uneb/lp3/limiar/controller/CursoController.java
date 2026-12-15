@@ -52,6 +52,13 @@ public class CursoController {
     /**
      * Exemplo: GET /api/cursos?titulo=mesa&amp;categoria=MESTRAGEM&amp;status=PUBLICADO&amp;pagina=0&amp;tamanho=10
      * Todos os parâmetros são opcionais.
+     *
+     * @param titulo    trecho do título
+     * @param categoria categoria
+     * @param status    status
+     * @param pagina    número da página (padrão 0)
+     * @param tamanho   registros por página (padrão 10, máximo 50)
+     * @return página de cursos (200)
      */
     @GetMapping
     public PaginaDTO<CursoSaidaDTO> listar(
@@ -64,18 +71,37 @@ public class CursoController {
         return cursoService.listar(titulo, categoria, status, pagina, tamanho);
     }
 
+    /**
+     * GET /api/cursos/{id}
+     *
+     * @param id id do curso (positivo)
+     * @return dados do curso (200)
+     */
     @GetMapping("/{id}")
     public CursoSaidaDTO buscarPorId(
             @PathVariable @Positive(message = "O id deve ser positivo.") Long id) {
         return cursoService.buscarPorId(id);
     }
 
+    /**
+     * POST /api/cursos
+     *
+     * @param dto dados do curso, validados pelo {@code @Valid}
+     * @return curso criado (201)
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CursoSaidaDTO criar(@RequestBody @Valid CursoEntradaDTO dto) {
         return cursoService.criar(dto);
     }
 
+    /**
+     * PUT /api/cursos/{id}
+     *
+     * @param id  id do curso (positivo)
+     * @param dto novos dados, validados pelo {@code @Valid}
+     * @return curso atualizado (200)
+     */
     @PutMapping("/{id}")
     public CursoSaidaDTO atualizar(
             @PathVariable @Positive(message = "O id deve ser positivo.") Long id,
@@ -83,6 +109,13 @@ public class CursoController {
         return cursoService.atualizar(id, dto);
     }
 
+    /**
+     * PUT /api/cursos/{id}/status
+     *
+     * @param id  id do curso (positivo)
+     * @param dto novo status
+     * @return curso com o status atualizado (200)
+     */
     @PutMapping("/{id}/status")
     public CursoSaidaDTO alterarStatus(
             @PathVariable @Positive(message = "O id deve ser positivo.") Long id,
@@ -90,6 +123,11 @@ public class CursoController {
         return cursoService.alterarStatus(id, dto);
     }
 
+    /**
+     * DELETE /api/cursos/{id}. Com matrículas, responde 409 (RN04).
+     *
+     * @param id id do curso (positivo)
+     */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluir(@PathVariable @Positive(message = "O id deve ser positivo.") Long id) {

@@ -1,0 +1,15 @@
+meta {
+  name: 01 Listar instrutores
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/api/instrutores
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 200 com os 5 instrutores em ordem alfabética (id, nome, email).
+}

@@ -31,6 +31,10 @@ public record PaginaDTO<T>(
 
     /**
      * Converte o {@code Page} devolvido pelo repository em {@code PaginaDTO}.
+     *
+     * @param page página devolvida pelo Spring Data
+     * @param <T>  tipo do DTO listado
+     * @return a mesma página no formato da API
      */
     public static <T> PaginaDTO<T> de(Page<T> page) {
         return new PaginaDTO<>(

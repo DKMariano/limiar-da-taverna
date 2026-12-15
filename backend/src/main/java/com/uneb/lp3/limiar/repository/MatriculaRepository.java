@@ -15,6 +15,9 @@ public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
     /**
      * Verifica se o curso tem alguma matrícula (RN04: curso com matrículas não pode ser excluído).
      * O Spring Data monta a consulta a partir do nome do método: "existe matrícula com curso.id = ?".
+     *
+     * @param cursoId id do curso
+     * @return {@code true} se houver pelo menos uma matrícula no curso
      */
     boolean existsByCursoId(Long cursoId);
 }
