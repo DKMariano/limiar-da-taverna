@@ -380,3 +380,297 @@ O curso 6 (ARQUIVADO) ficou **sem** matrícula de propósito: o teste `cursos/07
 **Coleção do Bruno:** `bruno/matriculas` (9 requisições), com sucesso, 400, 404, os dois 409 da RN01, o 409 da RN04 (excluir curso com matrícula) e o teste de segurança. A `matriculas/03` volta o curso 5 para RASCUNHO antes do teste da `04`, porque a `cursos/06` publica esse curso. Assim o resultado é o mesmo rodando a pasta sozinha ou a coleção inteira.
 
 **Exemplo de alteração ao vivo:** "um aluno pode ter no máximo 3 matrículas". Acrescentar `long countByAlunoId(Long alunoId);` no `MatriculaRepository` e, no `MatriculaService.criar`, `if (matriculaRepository.countByAlunoId(aluno.getId()) >= 3) throw new RegraNegocioException("...");`.
+
+---
+
+## Parte 5 — Jornada do Aluno (back-end do Integrante 5)
+
+A Parte 5 cobre o que o aluno faz **depois de matriculado**: marcar aulas como concluídas, responder o quiz de cada módulo e ver os seus cursos com progresso e situação. O caminho é o mesmo de sempre: **Controller → Service → Repository → banco**.
+
+**Regra de ouro desta parte (barema F3):** `progresso`, `nota`, `acertos`, `aprovado` e `situacao` **nunca vêm do JSON** e **nunca são gravados como coluna de "resultado"**. O cliente só envia *o que fez* (qual aula, quais respostas); o back calcula o resto. E a **resposta correta de uma questão nunca sai da API**.
+
+### 5.1 Aula concluída e progresso (RF05 + RN02)
+
+**Arquivos novos**
+| Arquivo | Pacote | Papel |
+|---|---|---|
+| `AulaConcluidaRepository` | `repository` | `existsByMatriculaIdAndAulaId` (RN02), `countByMatriculaId` (numerador do progresso) e `buscarIdsDasAulas` (`@Query` com os ids concluídos, em ordem) |
+| `AulaConcluidaEntradaDTO` | `dto` | `{aulaId}` com `@NotNull` e `@Positive`. A matrícula vem da URL; id e data não existem aqui |
+| `ProgressoDTO` | `dto` | Saída: `matriculaId`, `aulasConcluidas`, `totalAulas`, `progresso` (0 a 100) |
+| `ProgressoService` | `service` | `marcarConcluida`, `listarConcluidas` e `calcularProgresso` (público) |
+| `ProgressoController` | `controller` | `@RequestMapping("/api")` com os dois endpoints abaixo |
+| `AulaRepository` (já existia) | `repository` | Ganhou `countByModuloCursoId`: total de aulas de um curso |
+
+**Endpoints**
+| Método e URL | Corpo | Sucesso | Erros |
+|---|---|---|---|
+| `POST /api/matriculas/{matriculaId}/aulas-concluidas` | `{"aulaId": 2}` | 200 `ProgressoDTO` | 400, 404 matrícula/aula, **409 aula de outro curso** |
+| `GET /api/matriculas/{matriculaId}/aulas-concluidas` | — | 200 `[1, 2]` (ids) | 400, 404 matrícula |
+
+**Por que o POST responde 200 e não 201?** Marcar uma aula que já estava concluída não é erro e não cria registro novo (RN02): o resultado é o mesmo progresso. Como nem sempre nasce algo, não há `@ResponseStatus(CREATED)`.
+
+**Ordem das verificações no `ProgressoService.marcarConcluida`**
+1. A matrícula existe? Senão **404** (`buscarMatricula`).
+2. A aula existe? Senão **404** (`buscarAula`).
+3. A aula é do curso da matrícula? Senão **409**: *"Esta aula não pertence ao curso da matrícula."* (compara `aula.getModulo().getCurso().getId()` com `matricula.getCurso().getId()`).
+4. Só se **ainda não existe** `AulaConcluida` para essa matrícula e essa aula: cria, define `dataConclusao = LocalDateTime.now()` e salva.
+5. Devolve `calcularProgresso(matricula)`.
+
+**RN02 — como marcar de novo não duplica**
+- O service pergunta **antes de gravar**: `if (!aulaConcluidaRepository.existsByMatriculaIdAndAulaId(...))`. Se já existe, pula o `save` e devolve o mesmo progresso (200, sem erro).
+- O banco tem a segunda proteção: `@UniqueConstraint(matricula_id, aula_id)` na entidade `AulaConcluida`. Sem a verificação do service, a repetição viraria um 409 genérico ("registro duplicado") em vez do 200 que a regra pede.
+- Prova no Bruno: `progresso/02` marca a aula 2 de novo. No H2, `SELECT * FROM AULA_CONCLUIDA WHERE MATRICULA_ID = 3;` continua com 2 linhas.
+
+**O cálculo do progresso (RN02)**
+```java
+long total = aulaRepository.countByModuloCursoId(matricula.getCurso().getId());
+long concluidas = aulaConcluidaRepository.countByMatriculaId(matricula.getId());
+int progresso = (total == 0) ? 0 : (int) (concluidas * 100 / total);
+```
+- **Exemplo:** o curso 1 tem 4 aulas (módulo 1: aulas 1 e 2; módulo 2: aulas 3 e 4). Com 2 concluídas: `2 * 100 / 4 = 50`.
+- A divisão é **inteira** (arredonda para baixo): 1 aula de 3 dá `1 * 100 / 3 = 33` (Helena).
+- Multiplica por 100 **antes** de dividir. Em inteiros, `2 / 4` daria `0`.
+- Curso sem aulas: `total == 0` evita a divisão por zero e o progresso é 0.
+
+**Como o Spring Data lê o nome do método**
+| Nome | Consulta gerada |
+|---|---|
+| `existsByMatriculaIdAndAulaId(matriculaId, aulaId)` | "existe" `WHERE matricula.id = ? AND aula.id = ?` |
+| `countByMatriculaId(matriculaId)` | `COUNT(*) WHERE matricula.id = ?` |
+| `countByModuloCursoId(cursoId)` | `COUNT(*)` das aulas `WHERE modulo.curso.id = ?` (atravessa Aula → Modulo → Curso) |
+
+**Por que o progresso NÃO é uma coluna?** Porque ele depende de duas coisas que mudam: as aulas concluídas e a quantidade de aulas do curso. Se o professor cadastrar mais uma aula no curso, o progresso de todos os alunos muda sozinho. Calculado a cada consulta, ele **nunca fica desatualizado**.
+
+**Por que `calcularProgresso` é público?** Porque o "Meus cursos" (5.3) precisa do mesmo cálculo. O `MeusCursosService` chama `progressoService.calcularProgresso(matricula)` e a fórmula fica em **um lugar só**. Ele não tem `@Transactional` próprio: sempre é chamado de dentro de um método transacional, que mantém a sessão aberta para ler `matricula.getCurso()` (LAZY).
+
+**Por que a contagem vem depois do `save`?** Dentro do `@Transactional`, o Hibernate faz o *flush automático* antes de executar uma consulta. Assim o `countByMatriculaId` já enxerga a aula recém-marcada e o progresso devolvido (50, e não 25) está certo.
+
+**Coleção do Bruno:** `bruno/progresso` (7 requisições), usando a matrícula 3 (Caio, curso 1).
+
+### 5.2 Quiz (RF06)
+
+**Arquivos novos**
+| Arquivo | Pacote | Papel |
+|---|---|---|
+| `QuestaoRepository` | `repository` | `findByModuloIdOrderById` (questões do módulo) e `contarModulosComQuiz` (`@Query`, usada na RN03 em 5.3) |
+| `ResultadoQuizRepository` | `repository` | `findByMatriculaIdAndModuloId` (`Optional`) e `countByMatriculaIdAndNotaGreaterThanEqual` (usada na RN03) |
+| `QuestaoDTO` | `dto` | Questão como o aluno a vê: `id`, `enunciado` e as 4 alternativas. **Não tem a resposta correta** |
+| `RespostaQuestaoDTO` | `dto` | Uma resposta do aluno: `questaoId` e `alternativa` (A a D) |
+| `ResultadoQuizEntradaDTO` | `dto` | O que o aluno envia: `moduloId` e a lista `respostas` (`@NotEmpty`, cada item com `@Valid`) |
+| `ResultadoQuizSaidaDTO` | `dto` | `matriculaId`, `moduloId`, `acertos`, `totalQuestoes`, `nota`, `aprovado` |
+| `QuizService` | `service` | `listarQuestoes`, `corrigir` e a constante `NOTA_MINIMA` |
+| `QuizController` | `controller` | `@RequestMapping("/api")` com os dois endpoints abaixo |
+
+**Endpoints**
+| Método e URL | Corpo | Sucesso | Erros |
+|---|---|---|---|
+| `GET /api/modulos/{moduloId}/questoes` | — | 200 lista de `QuestaoDTO` (módulo sem quiz → `[]`) | 400, 404 módulo |
+| `POST /api/matriculas/{matriculaId}/resultados-quiz` | `{"moduloId": 1, "respostas": [{"questaoId": 1, "alternativa": "B"}]}` | 200 `ResultadoQuizSaidaDTO` | 400, 404, **409** (4 casos, abaixo) |
+
+O POST também responde 200 (e não 201), porque refazer o quiz **atualiza** o resultado que já existe.
+
+**Por que a correção é no back e a resposta correta nunca sai?** Se o `GET /questoes` entregasse o gabarito, qualquer aluno veria a resposta no navegador (aba Rede) e tiraria 100 sem estudar (barema F3, RNF27). Por isso:
+- O `QuestaoDTO` **não tem** o campo `respostaCorreta`. O método `QuestaoDTO.de(questao)` copia só id, enunciado e alternativas. A entidade `Questao` nunca é devolvida.
+- O aluno envia só **qual letra escolheu**. O `QuizService` é o único lugar que conhece o gabarito: compara, conta os acertos e calcula a nota.
+- `acertos`, `nota` e `aprovado` não existem no DTO de entrada. Se o cliente mandar `"nota": 100` no JSON, o campo é ignorado.
+
+**Passo a passo do `QuizService.corrigir` (as 6 verificações)**
+| # | Verificação | Se falhar |
+|---|---|---|
+| 1 | A matrícula existe? | **404** `Matrícula` |
+| 2 | O módulo existe? | **404** `Módulo` |
+| 3 | O módulo é do curso da matrícula? | **409** *"Este módulo não pertence ao curso da matrícula."* |
+| 4 | O módulo tem questões? | **409** *"Este módulo não tem quiz."* |
+| 5 | Cada questão enviada é do módulo? | **409** *"A questão X não pertence a este módulo."* |
+| 6 | Cada questão foi respondida só uma vez? | **409** *"A questão X foi respondida mais de uma vez."* |
+
+Depois das verificações:
+1. Para cada resposta, se `resposta.alternativa() == questao.getRespostaCorreta()`, soma 1 em `acertos`. (Enum se compara com `==`, como vimos na 3.3.)
+2. `nota = acertos * 100 / totalQuestoes`. O total é o de **questões do módulo**, então questão não respondida conta como erro. **Exemplo:** 3 acertos em 5 questões = `3 * 100 / 5 = 60`.
+3. Grava o resultado (próximo item) e devolve `acertos`, `totalQuestoes`, `nota` e `aprovado = nota >= NOTA_MINIMA`.
+
+As questões do módulo são colocadas num `Map<Long, Questao>` (id → questão). Assim, achar a questão de cada resposta é uma busca no mapa, sem consultar o banco de novo a cada resposta.
+
+**"Refazer substitui a nota"**
+```java
+ResultadoQuiz resultado = resultadoQuizRepository
+        .findByMatriculaIdAndModuloId(matricula.getId(), modulo.getId())
+        .orElseGet(ResultadoQuiz::new);
+resultado.setMatricula(matricula);
+resultado.setModulo(modulo);
+resultado.setNota(nota);
+resultado.setDataRealizacao(LocalDateTime.now());
+resultadoQuizRepository.save(resultado);
+```
+- O `findBy...` devolve um `Optional`. Se o aluno já fez o quiz, `orElseGet` entrega **o registro que já existe** (com id); se é a primeira vez, entrega um `new ResultadoQuiz()` vazio.
+- Como o `save` recebe um objeto **com id**, o JPA faz *UPDATE*. Sem id, faz *INSERT*. Resultado: **uma linha por matrícula + módulo**, e vale a última tentativa.
+- A segunda proteção é o `@UniqueConstraint(matricula_id, modulo_id)` da entidade.
+- Qualquer 409 acontece **antes** do `save`, então um envio recusado não mexe na nota anterior.
+
+**A guarda "questão respondida mais de uma vez" (409)**
+- É um acréscimo deliberado ao plano. Sem ela, dava para **burlar o quiz**: enviar a questão 1 com A, B, C e D garante 1 acerto sem saber a resposta; enviar a questão certa 5 vezes faria a nota passar de 100.
+- No código: `Set<Long> jaRespondidas = new HashSet<>();` e `if (!jaRespondidas.add(questao.getId())) throw ...`. O `add()` devolve `false` quando o id já está no conjunto.
+- Prova no Bruno: `quiz/10` (a requisição extra, opcional).
+
+**A constante `NOTA_MINIMA`**
+```java
+public static final int NOTA_MINIMA = 70;
+```
+Mora no `QuizService` e é usada em **dois** lugares: no `aprovado` do quiz e na RN03 do `MeusCursosService` (`QuizService.NOTA_MINIMA`). Mudar o número em um ponto muda os dois (veja o exemplo 5.5.1).
+
+**Coleção do Bruno:** `bruno/quiz` (10 requisições: 9 do plano + a `10`, extra).
+
+### 5.3 Meus cursos (RF07 + RN03)
+
+**Arquivos**
+| Arquivo | Pacote | Papel |
+|---|---|---|
+| `MeuCursoDTO` (novo) | `dto` | `matriculaId`, `cursoId`, `cursoTitulo`, `dataMatricula`, `progresso`, `situacao` |
+| `MeusCursosService` (novo) | `service` | `listar(alunoId)` e `calcularSituacao` (privado, a RN03) |
+| `MatriculaRepository` (já existia) | `repository` | Ganhou `findByAlunoIdOrderByDataMatriculaDesc` |
+| `AlunoController` (já existia) | `controller` | Ganhou `GET /api/alunos/{alunoId}/matriculas`, que só chama o `MeusCursosService` |
+
+Também entram aqui `contarModulosComQuiz` e `countByMatriculaIdAndNotaGreaterThanEqual`, criados em 5.2.
+
+**Endpoint**
+| Método e URL | O que faz | Sucesso | Erros |
+|---|---|---|---|
+| `GET /api/alunos/{alunoId}/matriculas` | Cursos do aluno, da matrícula mais recente para a mais antiga, com progresso e situação | 200 `MeuCursoDTO[]` (aluno sem matrículas → `[]`) | 400 (id ≤ 0 ou não numérico), 404 aluno |
+
+**RN03 — quando a situação é CONCLUIDO**
+```java
+long modulosComQuiz = questaoRepository.contarModulosComQuiz(matricula.getCurso().getId());
+long aprovados = resultadoQuizRepository.countByMatriculaIdAndNotaGreaterThanEqual(
+        matricula.getId(), QuizService.NOTA_MINIMA);
+boolean concluido = progresso == 100 && aprovados == modulosComQuiz;
+```
+- `modulosComQuiz`: quantos módulos do curso têm pelo menos uma questão (o `DISTINCT` conta cada módulo uma vez).
+- `aprovados`: quantos resultados da matrícula têm nota **maior ou igual** a 70.
+- Por que `aprovados == modulosComQuiz` funciona? Cada módulo com quiz tem **no máximo um** resultado por matrícula (refazer substitui). Então "aprovado em todos os quizzes" é o mesmo que "número de aprovados igual ao número de quizzes".
+- Se nenhuma das duas condições falha, `CONCLUIDO`; senão, `EM_ANDAMENTO`.
+
+**Os três casos (dados iniciais)**
+| Caso | Quem | progresso | aprovados / modulosComQuiz | Situação |
+|---|---|---|---|---|
+| **Aulas incompletas** | Ana, curso 1 | 50 (2 de 4 aulas) | 1 / 1 (nota 80) | `EM_ANDAMENTO`: a nota é boa, mas faltam aulas |
+| **Nota baixa** | Igor, curso 3 | 100 | 0 / 1 (nota 60 < 70) | `EM_ANDAMENTO`: fez todas as aulas, mas não passou no quiz |
+| **Tudo ok** | Ana, curso 3 | 100 | 1 / 1 (nota 100) | `CONCLUIDO` |
+
+**Curso sem quiz:** `modulosComQuiz = 0` e `aprovados = 0`, então a segunda condição já é verdadeira e **basta 100% das aulas**. Exemplo: o curso 4 (Lara) tem uma só aula (a 9) e nenhum quiz. Ela está em 0%; ao marcar a aula 9, vai para 100% e `CONCLUIDO`.
+
+**Por que progresso e situação não são gravados?** Mesmo motivo do 5.1: dependem de aulas e notas que mudam. Se a situação fosse uma coluna, cada marcação de aula ou refação de quiz teria de lembrar de atualizá-la, e um esquecimento deixaria "CONCLUIDO" para quem não terminou. Calculada na consulta, ela nunca contradiz os dados. (Por isso o enum `SituacaoMatricula` não aparece em nenhuma entidade.)
+
+**Por que o DTO é montado dentro do `@Transactional`?** `Matricula.curso` é `LAZY` e o projeto usa `open-in-view=false`: fora da transação a sessão do Hibernate já fechou e ler `matricula.getCurso().getTitulo()` daria `LazyInitializationException`. Por isso `listar` é `@Transactional(readOnly = true)` e converte cada matrícula em `MeuCursoDTO` ali mesmo. O controller só recebe DTOs prontos.
+
+**Coleção do Bruno:** `bruno/meus-cursos` (4 requisições).
+
+### 5.4 Dados iniciais, Bruno e como conferir
+
+O `DadosIniciais` ganhou o bloco **"Integrante 5"**: 3 repositories novos na assinatura do `carregarDados` e os métodos auxiliares `novaQuestao`, `novaAulaConcluida` e `novoResultadoQuiz`. As matrículas e aulas são buscadas por id (`findById(...).orElseThrow()`), como na Parte 3.
+
+**As 10 questões** (gabarito: Q1 B, Q2 A, Q3 C, Q4 D, Q5 B · Q6 A, Q7 C, Q8 D, Q9 B, Q10 C)
+| Questão | Módulo (curso) | Tema | Resposta correta |
+|---|---|---|---|
+| 1 | 1 O que é RPG (curso 1) | Papel do mestre | **B** |
+| 2 | 1 | O que cada jogador controla | **A** |
+| 3 | 1 | O que significa a sigla RPG | **C** |
+| 4 | 1 | Ação incerta: rola-se um dado | **D** |
+| 5 | 1 | O que é uma campanha | **B** |
+| 6 | 5 Motivações e histórico (curso 3) | Desejo, medo e motivo do personagem | **A** |
+| 7 | 5 | Para que serve o histórico (*background*) | **C** |
+| 8 | 5 | O que é a motivação | **D** |
+| 9 | 5 | Um bom gancho de histórico | **B** |
+| 10 | 5 | Por que um medo ou defeito enriquece o personagem | **C** |
+
+**As 6 aulas concluídas** (6 linhas em `AULA_CONCLUIDA`)
+| Matrícula | Aluno / curso | Aula concluída |
+|---|---|---|
+| 1 | Ana / curso 1 | 1 e 2 (duas linhas) |
+| 2 | Ana / curso 3 | 8 |
+| 3 | Caio / curso 1 | 1 |
+| 4 | Helena / curso 2 | 5 |
+| 5 | Igor / curso 3 | 8 |
+
+**Os 3 resultados de quiz**
+| Matrícula | Módulo | Nota | Aprovado (≥ 70) |
+|---|---|---|---|
+| 1 (Ana) | 1 | 80 | sim |
+| 2 (Ana) | 5 | 100 | sim |
+| 5 (Igor) | 5 | 60 | **não** |
+
+**Cenário esperado no "Meus cursos"**
+| Aluno | Curso | progresso | situacao | Por quê |
+|---|---|---|---|---|
+| Ana (1) | 3 | 100 | `CONCLUIDO` | todas as aulas e nota 100 |
+| Ana (1) | 1 | 50 | `EM_ANDAMENTO` | nota 80, mas só 2 de 4 aulas |
+| Caio (2) | 1 | 25 | `EM_ANDAMENTO` | 1 de 4 aulas |
+| Helena (3) | 2 | 33 | `EM_ANDAMENTO` | 1 de 3 aulas |
+| Igor (4) | 3 | 100 | `EM_ANDAMENTO` | nota 60 < 70 (viola a RN03, para a demonstração) |
+| Lara (5) | 4 | 0 | `EM_ANDAMENTO` | nenhuma aula concluída |
+
+Os dados têm um `CONCLUIDO` e vários `EM_ANDAMENTO`, e os dois módulos com quiz têm 5 questões cada.
+
+**Coleção do Bruno — o que cada pasta prova**
+Reinicie o servidor (`Ctrl+C`, `S`, `mvn clean spring-boot:run`) **antes de cada pasta** e rode em ordem numérica.
+| Pasta | Requisições | O que prova |
+|---|---|---|
+| `bruno/progresso` | 7 | `01` marca a aula 2 (200, 50%); `02` marca de novo e o progresso **continua** 50 (RN02); `03` lista `[1, 2]`; `04` aula de outro curso → 409; `05` matrícula inexistente → 404; `06` aula inexistente → 404; `07` `aulaId` nulo → 400 |
+| `bruno/quiz` | 9 + 1 extra | `01` lista as 5 questões **sem** o gabarito (F3); `02` módulo sem quiz → `[]`; `03` acerta tudo (nota 100, aprovado); `04` **refaz** (nota 60, aprovado `false`, mesma linha no H2); `05` módulo de outro curso → 409; `06` módulo sem quiz → 409; `07` questão de outro módulo → 409; `08` lista vazia → 400; `09` matrícula inexistente → 404; `10` (extra) questão repetida → 409 |
+| `bruno/meus-cursos` | 4 | `01` Ana: curso 3 `CONCLUIDO` e curso 1 `EM_ANDAMENTO`; `02` Igor: 100% mas `EM_ANDAMENTO` (RN03); `03` aluno inexistente → 404; `04` id `abc` → 400 |
+
+**Consultas úteis no H2** (http://localhost:8080/h2-console)
+```sql
+SELECT * FROM QUESTAO;                                  -- 10 linhas
+SELECT * FROM AULA_CONCLUIDA;                           -- 6 linhas
+SELECT * FROM RESULTADO_QUIZ;                           -- 3 linhas
+SELECT * FROM AULA_CONCLUIDA WHERE MATRICULA_ID = 3;    -- depois do progresso/02: 2 linhas (RN02)
+SELECT * FROM RESULTADO_QUIZ WHERE MATRICULA_ID = 3;    -- depois do quiz/04: 1 linha, nota 60 (refazer substitui)
+SELECT * FROM MATRICULA;                                -- não há coluna de progresso nem de situação
+```
+
+### 5.5 Exemplos de alteração ao vivo (E4)
+
+Em todos os exemplos o **controller não muda** (só recebe e delega) e o **repository também não**: as consultas necessárias já existem. A alteração fica no service.
+
+**Exemplo 1 — "A nota mínima passa de 70 para 60"**
+- **Arquivo:** só o `QuizService`.
+```java
+// antes
+public static final int NOTA_MINIMA = 70;
+// depois
+public static final int NOTA_MINIMA = 60;
+```
+- **Efeito:** a constante é usada no `aprovado` do quiz **e** na RN03. Igor (nota 60) passa a ter `aprovados = 1 == modulosComQuiz` e vira `CONCLUIDO` no "Meus cursos". Ana não muda. **Nenhum dado precisa ser migrado**, porque a situação é calculada a cada consulta (e não está gravada em lugar nenhum).
+- **Como testar:** reinicie o servidor e rode `meus-cursos/02`: Igor agora vem `"situacao": "CONCLUIDO"` (antes, `EM_ANDAMENTO`). Rode `quiz/03` e depois `quiz/04`: o `aprovado` da nota 60 passa a `true`.
+- **Observação:** alguns comentários ainda citam "70" (Javadoc do `aprovado` no `ResultadoQuizSaidaDTO`, por exemplo). Eles não afetam o funcionamento; se quiser, ajuste o texto.
+
+**Exemplo 2 — "Não permitir marcar aula concluída em curso ARQUIVADO"**
+- **Arquivo:** só o `ProgressoService`, método `marcarConcluida`. Acrescente o `import com.uneb.lp3.limiar.model.enums.StatusCurso;` e o `if` logo depois do `buscarMatricula`:
+```java
+Matricula matricula = buscarMatricula(matriculaId);
+if (matricula.getCurso().getStatus() == StatusCurso.ARQUIVADO) {
+    throw new RegraNegocioException("Não é possível concluir aulas de um curso arquivado.");
+}
+Aula aula = buscarAula(dto.aulaId());
+```
+- **Efeito:** a `RegraNegocioException` vira **409** pelo `TratadorGlobalExcecoes`, sem `try/catch`. O `matricula.getCurso()` (LAZY) funciona porque o método é `@Transactional`. Enum se compara com `==`. A leitura (`GET .../aulas-concluidas`) continua 200: a regra está só no `marcarConcluida`.
+- **Como testar:**
+  1. No Bruno, copie a `cursos/06 Publicar curso`, troque a URL para `/api/cursos/1/status` e o corpo para `{"status": "ARQUIVADO"}` → 200.
+  2. Rode `progresso/01` (matrícula 3, curso 1) → **409** com a mensagem nova.
+  3. No H2, `SELECT * FROM AULA_CONCLUIDA WHERE MATRICULA_ID = 3;` continua com 1 linha (aula 1).
+- **Atenção:** com esse `if` antes do `buscarAula`, uma aula inexistente numa matrícula de curso arquivado também dá 409 (e não 404). Reinicie o servidor depois do teste para voltar aos dados originais.
+
+**Exemplo 3 — "O quiz só vale se o aluno responder todas as questões"**
+- **Arquivo:** só o `QuizService`, método `corrigir`. O `if` entra **depois** de buscar as questões e de checar "módulo sem quiz", antes do `Map`:
+```java
+List<Questao> questoes = questaoRepository.findByModuloIdOrderById(modulo.getId());
+if (questoes.isEmpty()) {
+    throw new RegraNegocioException("Este módulo não tem quiz.");
+}
+if (dto.respostas().size() != questoes.size()) {
+    throw new RegraNegocioException("Responda todas as questões do módulo.");
+}
+```
+- **Efeito:** quem envia menos respostas que questões recebe **409** e **nada é gravado** (o `throw` vem antes do `save`, então a nota anterior fica intacta). Se o `if` ficasse antes do `isEmpty()`, um módulo sem quiz com 1 resposta daria a mensagem errada.
+- **Como testar:** `quiz/07` (2 respostas) e `quiz/10` (4 respostas) agora respondem 409 com *"Responda todas as questões do módulo."* no lugar das mensagens antigas. Para um teste dedicado, copie a `quiz/03` e apague duas respostas → 409. `quiz/03` e `quiz/04` (5 respostas) continuam 200. No H2, `SELECT * FROM RESULTADO_QUIZ WHERE MATRICULA_ID = 3;` não muda.
+- **Observação:** o `if` só compara quantidades. Enviar a mesma questão 5 vezes passa nele e cai na guarda de questão repetida (409 do `quiz/10`).
