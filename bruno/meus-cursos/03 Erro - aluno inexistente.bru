@@ -1,0 +1,15 @@
+meta {
+  name: 03 Erro - aluno inexistente
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:8080/api/alunos/999/matriculas
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 404 "Registro não encontrado: Aluno com id 999."
+}

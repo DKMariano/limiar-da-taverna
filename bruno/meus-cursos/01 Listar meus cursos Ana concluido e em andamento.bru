@@ -1,0 +1,20 @@
+meta {
+  name: 01 Listar meus cursos Ana concluido e em andamento
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/api/alunos/1/matriculas
+  body: none
+  auth: none
+}
+
+docs {
+  Vale com o servidor recém-reiniciado (a pasta quiz altera só a matrícula 3, que não aparece aqui).
+  Esperado: 200 com 2 itens, da matrícula mais recente para a mais antiga:
+  1) matriculaId 2, cursoId 3, cursoTitulo "Criando personagens memoráveis", progresso 100, situacao "CONCLUIDO".
+  2) matriculaId 1, cursoId 1, cursoTitulo "Primeiros passos no RPG de mesa", progresso 50, situacao "EM_ANDAMENTO".
+  RN03 nos dois sentidos: no curso 3 todas as aulas estão feitas e a nota é boa (CONCLUIDO);
+  no curso 1 a nota 80 é boa, mas só 2 de 4 aulas foram concluídas (EM_ANDAMENTO).
+}

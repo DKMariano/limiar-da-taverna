@@ -1,0 +1,18 @@
+meta {
+  name: 02 Listar meus cursos Igor reprovado no quiz RN03
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8080/api/alunos/4/matriculas
+  body: none
+  auth: none
+}
+
+docs {
+  Vale com o servidor recém-reiniciado (a pasta quiz altera só a matrícula 3, que não aparece aqui).
+  Esperado: 200 com 1 item: matriculaId 5, cursoId 3, progresso 100, situacao "EM_ANDAMENTO".
+  Igor concluiu todas as aulas, mas tirou nota 60 no quiz (menor que 70), então não conclui o curso (RN03).
+  Situação e progresso são calculados na hora da consulta, não gravados no banco.
+}

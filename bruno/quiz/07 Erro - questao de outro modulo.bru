@@ -1,0 +1,27 @@
+meta {
+  name: 07 Erro - questao de outro modulo
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/resultados-quiz
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moduloId": 1,
+    "respostas": [
+      { "questaoId": 1, "alternativa": "B" },
+      { "questaoId": 6, "alternativa": "A" }
+    ]
+  }
+}
+
+docs {
+  A questão 6 pertence ao módulo 5, não ao módulo 1.
+  Esperado: 409 "A questão 6 não pertence a este módulo."
+  Nada é gravado: a nota da matrícula 3 no módulo 1 continua a mesma.
+}

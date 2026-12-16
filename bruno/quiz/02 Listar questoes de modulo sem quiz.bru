@@ -1,0 +1,16 @@
+meta {
+  name: 02 Listar questoes de modulo sem quiz
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8080/api/modulos/4/questoes
+  body: none
+  auth: none
+}
+
+docs {
+  O módulo 4 (curso 2) não tem questões.
+  Esperado: 200 com lista vazia [].
+}

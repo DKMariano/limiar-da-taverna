@@ -1,0 +1,25 @@
+meta {
+  name: 06 Erro - modulo sem quiz
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/4/resultados-quiz
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moduloId": 4,
+    "respostas": [
+      { "questaoId": 1, "alternativa": "A" }
+    ]
+  }
+}
+
+docs {
+  Matrícula 4 (Helena, curso 2) e módulo 4 (do curso 2, sem questões).
+  Esperado: 409 "Este módulo não tem quiz."
+}

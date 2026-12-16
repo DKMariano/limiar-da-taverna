@@ -1,0 +1,25 @@
+meta {
+  name: 05 Erro - modulo de outro curso
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/resultados-quiz
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moduloId": 5,
+    "respostas": [
+      { "questaoId": 6, "alternativa": "A" }
+    ]
+  }
+}
+
+docs {
+  O módulo 5 é do curso 3, mas a matrícula 3 é do curso 1.
+  Esperado: 409 "Este módulo não pertence ao curso da matrícula."
+}

@@ -1,0 +1,16 @@
+meta {
+  name: 04 Erro - id aluno invalido
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:8080/api/alunos/abc/matriculas
+  body: none
+  auth: none
+}
+
+docs {
+  Valor não numérico no id do aluno.
+  Esperado: 400 com mensagem de valor inválido para o parâmetro 'alunoId'.
+}

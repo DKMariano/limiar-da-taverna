@@ -1,0 +1,24 @@
+meta {
+  name: 09 Erro - matricula inexistente
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/999/resultados-quiz
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moduloId": 1,
+    "respostas": [
+      { "questaoId": 1, "alternativa": "B" }
+    ]
+  }
+}
+
+docs {
+  Esperado: 404 "Registro não encontrado: Matrícula com id 999."
+}

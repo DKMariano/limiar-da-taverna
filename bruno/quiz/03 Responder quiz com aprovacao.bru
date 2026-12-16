@@ -1,0 +1,31 @@
+meta {
+  name: 03 Responder quiz com aprovacao
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/resultados-quiz
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moduloId": 1,
+    "respostas": [
+      { "questaoId": 1, "alternativa": "B" },
+      { "questaoId": 2, "alternativa": "A" },
+      { "questaoId": 3, "alternativa": "C" },
+      { "questaoId": 4, "alternativa": "D" },
+      { "questaoId": 5, "alternativa": "B" }
+    ]
+  }
+}
+
+docs {
+  Caio (matrícula 3, curso 1) acerta as 5 questões do módulo 1 (gabarito B, A, C, D, B).
+  Esperado: 200 {"matriculaId":3,"moduloId":1,"acertos":5,"totalQuestoes":5,"nota":100,"aprovado":true}.
+  Confira no H2: SELECT * FROM RESULTADO_QUIZ WHERE MATRICULA_ID = 3;
+  Deve haver 1 linha, com nota 100.
+}

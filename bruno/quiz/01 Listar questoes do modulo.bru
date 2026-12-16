@@ -1,0 +1,17 @@
+meta {
+  name: 01 Listar questoes do modulo
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/api/modulos/1/questoes
+  body: none
+  auth: none
+}
+
+docs {
+  Reinicie o servidor antes de rodar a pasta; rode em ordem.
+  Esperado: 200 com as 5 questões do módulo 1 (ids 1 a 5), cada uma com id, enunciado e alternativaA..D.
+  Segurança (RNF27/F3): confira no corpo que o campo da resposta correta NÃO aparece.
+}

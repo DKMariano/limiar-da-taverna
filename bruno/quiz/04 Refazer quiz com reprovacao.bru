@@ -1,0 +1,32 @@
+meta {
+  name: 04 Refazer quiz com reprovacao
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/resultados-quiz
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moduloId": 1,
+    "respostas": [
+      { "questaoId": 1, "alternativa": "B" },
+      { "questaoId": 2, "alternativa": "A" },
+      { "questaoId": 3, "alternativa": "C" },
+      { "questaoId": 4, "alternativa": "A" },
+      { "questaoId": 5, "alternativa": "C" }
+    ]
+  }
+}
+
+docs {
+  Rode depois do 03. Mesmo quiz refeito: 3 certas (Q1, Q2, Q3) e 2 erradas (Q4 A, Q5 C).
+  Esperado: 200 {"matriculaId":3,"moduloId":1,"acertos":3,"totalQuestoes":5,"nota":60,"aprovado":false}.
+  Refazer substitui a nota (vale a última): a mesma linha é atualizada, não surge uma nova.
+  Confira no H2: SELECT * FROM RESULTADO_QUIZ WHERE MATRICULA_ID = 3;
+  Continua 1 linha para matrícula 3 / módulo 1, agora com nota 60.
+}
