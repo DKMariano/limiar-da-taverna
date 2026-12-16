@@ -1,5 +1,7 @@
 package com.uneb.lp3.limiar.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.uneb.lp3.limiar.model.Matricula;
@@ -30,4 +32,13 @@ public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
      * @return {@code true} se o aluno já estiver matriculado no curso
      */
     boolean existsByAlunoIdAndCursoId(Long alunoId, Long cursoId);
+
+    /**
+     * Matrículas do aluno, da mais recente para a mais antiga. É a base de "Meus cursos" (RF07).
+     * Consulta gerada pelo nome: "WHERE aluno.id = ? ORDER BY dataMatricula DESC".
+     *
+     * @param alunoId id do aluno
+     * @return matrículas do aluno, da data mais recente para a mais antiga; lista vazia se não houver
+     */
+    List<Matricula> findByAlunoIdOrderByDataMatriculaDesc(Long alunoId);
 }
