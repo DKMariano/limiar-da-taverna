@@ -1,0 +1,32 @@
+meta {
+  name: 10 Erro - questao repetida
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/resultados-quiz
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moduloId": 1,
+    "respostas": [
+      { "questaoId": 1, "alternativa": "A" },
+      { "questaoId": 1, "alternativa": "B" },
+      { "questaoId": 1, "alternativa": "C" },
+      { "questaoId": 1, "alternativa": "D" }
+    ]
+  }
+}
+
+docs {
+  Tentativa de garantir um acerto respondendo a questão 1 com as quatro alternativas.
+  Esperado: 409 "A questão 1 foi respondida mais de uma vez."
+  Nada é gravado: se já havia nota para a matrícula 3 no módulo 1, ela continua a mesma.
+  Confira no H2: SELECT * FROM RESULTADO_QUIZ;
+  Precisa das questões do módulo 1 (dados iniciais, sessão 07).
+  Antes disso, a resposta é 409 "Este módulo não tem quiz.".
+}

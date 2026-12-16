@@ -28,6 +28,5 @@ public record ResultadoQuizEntradaDTO(
         Long moduloId,
 
         @NotEmpty(message = "Envie ao menos uma resposta.")
-        @Valid
-        List<RespostaQuestaoDTO> respostas) {
+        List<@NotNull(message = "A resposta não pode ser nula.") @Valid RespostaQuestaoDTO> respostas) {
 }
