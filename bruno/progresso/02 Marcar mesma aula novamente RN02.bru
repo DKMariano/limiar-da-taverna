@@ -1,0 +1,25 @@
+meta {
+  name: 02 Marcar mesma aula novamente RN02
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/aulas-concluidas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "aulaId": 2
+  }
+}
+
+docs {
+  RN02: marcar de novo a aula 2 não duplica o registro nem muda o progresso.
+  A ordem importa: depende do 01 (a aula 2 já deve estar concluída).
+  Esperado: 200 e o progresso CONTINUA 50 (aulasConcluidas 2).
+  {"matriculaId":3,"aulasConcluidas":2,"totalAulas":4,"progresso":50}
+  Confira no H2: SELECT * FROM AULA_CONCLUIDA WHERE MATRICULA_ID = 3; → continuam 2 linhas (não duplica).
+}

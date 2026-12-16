@@ -1,0 +1,16 @@
+meta {
+  name: 03 Listar aulas concluidas
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:8080/api/matriculas/3/aulas-concluidas
+  body: none
+  auth: none
+}
+
+docs {
+  Lista os ids das aulas concluídas da matrícula 3, em ordem crescente.
+  Esperado: 200 [1, 2]
+}

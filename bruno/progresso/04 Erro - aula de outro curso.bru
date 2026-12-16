@@ -1,0 +1,23 @@
+meta {
+  name: 04 Erro - aula de outro curso
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/aulas-concluidas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "aulaId": 8
+  }
+}
+
+docs {
+  A aula 8 pertence ao curso 3, e a matrícula 3 é do curso 1.
+  Esperado: 409 "Esta aula não pertence ao curso da matrícula."
+  Nada é gravado: SELECT * FROM AULA_CONCLUIDA WHERE MATRICULA_ID = 3; continua com 2 linhas.
+}

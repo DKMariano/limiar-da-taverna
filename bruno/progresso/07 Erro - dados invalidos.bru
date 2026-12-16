@@ -1,0 +1,23 @@
+meta {
+  name: 07 Erro - dados invalidos
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/aulas-concluidas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "aulaId": null
+  }
+}
+
+docs {
+  Validação do DTO (@NotNull no aulaId).
+  Esperado: 400. Com @Positive na URL + @Valid no corpo, o erro vem como "Parâmetro inválido."
+  com as mensagens de validação, entre elas "A aula é obrigatória."
+}

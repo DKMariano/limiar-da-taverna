@@ -1,0 +1,21 @@
+meta {
+  name: 06 Erro - aula inexistente
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/aulas-concluidas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "aulaId": 999
+  }
+}
+
+docs {
+  Esperado: 404 "Registro não encontrado: Aula com id 999."
+}

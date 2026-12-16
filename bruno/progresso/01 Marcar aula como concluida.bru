@@ -1,0 +1,24 @@
+meta {
+  name: 01 Marcar aula como concluida
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8080/api/matriculas/3/aulas-concluidas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "aulaId": 2
+  }
+}
+
+docs {
+  RF05: Caio (matrícula 3, curso 1) conclui a aula 2. A matrícula 3 já nasce com a aula 1 concluída.
+  Reinicie o servidor antes de rodar a pasta (mvn clean spring-boot:run); rode em ordem 01 → 07.
+  Esperado: 200 {"matriculaId":3,"aulasConcluidas":2,"totalAulas":4,"progresso":50}
+  Confira no H2: SELECT * FROM AULA_CONCLUIDA WHERE MATRICULA_ID = 3; → 2 linhas (aulas 1 e 2).
+}
