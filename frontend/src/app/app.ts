@@ -2,11 +2,11 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Aluno } from './alunos/model/aluno';
 import { AlunoService } from './alunos/services/aluno-service';
+import { AvisoService } from './shared/services/aviso-service';
 
 /**
  * Componente raiz: barra superior (navegação e aluno atual), presente em todas as telas.
@@ -28,7 +28,7 @@ import { AlunoService } from './alunos/services/aluno-service';
 })
 export class App implements OnInit {
   private readonly alunoService = inject(AlunoService);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly avisoService = inject(AvisoService);
 
   /** Itens do menu. Tela nova: crie a rota em app.routes.ts e acrescente uma linha aqui. */
   protected readonly itensMenu = [
@@ -45,23 +45,16 @@ export class App implements OnInit {
   }
 
   /**
-   * Busca os alunos e deixa o primeiro como aluno atual.
+   * Busca os alunos e define o aluno atual.
    * Com o back desligado, avisa o usuário; o menu do aluno oferece "Tentar novamente".
    */
   carregarAlunos(): void {
     this.alunoService.listar().subscribe({
       next: (alunos) => {
         this.alunos.set(alunos);
-        if (alunos.length > 0) {
-          this.alunoService.selecionar(alunos[0]);
-        }
+        this.alunoService.selecionarInicial(alunos);
       },
-      error: () =>
-        this.snackBar.open(
-          'Não foi possível carregar os alunos. Verifique se o servidor está ligado.',
-          'X',
-          { duration: 5000 },
-        ),
+      error: (erro) => this.avisoService.erro(erro),
     });
   }
 

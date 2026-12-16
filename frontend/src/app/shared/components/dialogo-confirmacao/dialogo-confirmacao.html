@@ -1,0 +1,7 @@
+<h2 mat-dialog-title>Confirmação</h2>
+<mat-dialog-content>{{ pergunta }}</mat-dialog-content>
+<!-- "Não" vem primeiro porque recebe o foco: um Enter sem querer não exclui nada -->
+<mat-dialog-actions align="end">
+  <button mat-button [mat-dialog-close]="false">Não</button>
+  <button mat-raised-button class="btn-primary" [mat-dialog-close]="true">Sim</button>
+</mat-dialog-actions>

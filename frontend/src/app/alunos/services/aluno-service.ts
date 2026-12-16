@@ -35,5 +35,20 @@ export class AlunoService {
    */
   selecionar(aluno: Aluno): void {
     this.alunoSelecionado.set(aluno);
+    localStorage.setItem('alunoId', String(aluno.id));
+  }
+
+  /**
+   * Escolhe o aluno ao abrir o site: o último selecionado neste navegador ou, se não houver,
+   * o primeiro da lista. Sem isso, o F5 trocaria o aluno no meio da Sala de aula.
+   *
+   * @param alunos lista carregada da API
+   */
+  selecionarInicial(alunos: Aluno[]): void {
+    const idSalvo = Number(localStorage.getItem('alunoId'));
+    const inicial = alunos.find((aluno) => aluno.id === idSalvo) ?? alunos[0];
+    if (inicial) {
+      this.selecionar(inicial);
+    }
   }
 }
