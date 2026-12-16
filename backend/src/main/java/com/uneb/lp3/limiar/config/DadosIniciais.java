@@ -1,6 +1,7 @@
 package com.uneb.lp3.limiar.config;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -8,19 +9,26 @@ import org.springframework.context.annotation.Configuration;
 
 import com.uneb.lp3.limiar.model.Aluno;
 import com.uneb.lp3.limiar.model.Aula;
+import com.uneb.lp3.limiar.model.AulaConcluida;
 import com.uneb.lp3.limiar.model.Curso;
 import com.uneb.lp3.limiar.model.Instrutor;
 import com.uneb.lp3.limiar.model.Matricula;
 import com.uneb.lp3.limiar.model.Modulo;
+import com.uneb.lp3.limiar.model.Questao;
+import com.uneb.lp3.limiar.model.ResultadoQuiz;
+import com.uneb.lp3.limiar.model.enums.Alternativa;
 import com.uneb.lp3.limiar.model.enums.CategoriaCurso;
 import com.uneb.lp3.limiar.model.enums.StatusCurso;
 import com.uneb.lp3.limiar.model.enums.TipoAula;
 import com.uneb.lp3.limiar.repository.AlunoRepository;
+import com.uneb.lp3.limiar.repository.AulaConcluidaRepository;
 import com.uneb.lp3.limiar.repository.AulaRepository;
 import com.uneb.lp3.limiar.repository.CursoRepository;
 import com.uneb.lp3.limiar.repository.InstrutorRepository;
 import com.uneb.lp3.limiar.repository.MatriculaRepository;
 import com.uneb.lp3.limiar.repository.ModuloRepository;
+import com.uneb.lp3.limiar.repository.QuestaoRepository;
+import com.uneb.lp3.limiar.repository.ResultadoQuizRepository;
 
 /**
  * Carga de dados iniciais (RNF08): roda sozinha toda vez que o servidor sobe.
@@ -43,6 +51,9 @@ public class DadosIniciais {
      * @param moduloRepository    grava os módulos (Integrante 4)
      * @param aulaRepository      grava as aulas (Integrante 4)
      * @param matriculaRepository grava as matrículas (Integrante 4)
+     * @param questaoRepository grava as questões dos quizzes (Integrante 5)
+     * @param aulaConcluidaRepository grava as aulas concluídas (Integrante 5)
+     * @param resultadoQuizRepository grava os resultados dos quizzes (Integrante 5)
      * @return o código de carga, executado pelo Spring na inicialização
      */
     @Bean
@@ -51,7 +62,10 @@ public class DadosIniciais {
                                     AlunoRepository alunoRepository,
                                     ModuloRepository moduloRepository,
                                     AulaRepository aulaRepository,
-                                    MatriculaRepository matriculaRepository) {
+                                    MatriculaRepository matriculaRepository,
+                                    QuestaoRepository questaoRepository,
+                                    AulaConcluidaRepository aulaConcluidaRepository,
+                                    ResultadoQuizRepository resultadoQuizRepository) {
         return args -> {
 
             // ---------------- Instrutores (Integrante 3) ----------------
@@ -147,6 +161,109 @@ public class DadosIniciais {
             matriculaRepository.save(novaMatricula(lara, mundos, LocalDate.now().minusDays(2)));
 
             // ---------------- Integrante 5: questões, aulas concluídas e resultados ----------------
+            // Matrículas e aulas foram salvas acima sem variável; buscamos pelo id.
+            Matricula matricula1 = matriculaRepository.findById(1L).orElseThrow(); // Ana, curso 1
+            Matricula matricula2 = matriculaRepository.findById(2L).orElseThrow(); // Ana, curso 3
+            Matricula matricula3 = matriculaRepository.findById(3L).orElseThrow(); // Caio, curso 1
+            Matricula matricula4 = matriculaRepository.findById(4L).orElseThrow(); // Helena, curso 2
+            Matricula matricula5 = matriculaRepository.findById(5L).orElseThrow(); // Igor, curso 3
+            Aula aula1 = aulaRepository.findById(1L).orElseThrow();
+            Aula aula2 = aulaRepository.findById(2L).orElseThrow();
+            Aula aula5 = aulaRepository.findById(5L).orElseThrow();
+            Aula aula8 = aulaRepository.findById(8L).orElseThrow();
+
+            // Questões do módulo 1 "O que é RPG" (ids 1 a 5). Gabarito: Q1 B, Q2 A, Q3 C, Q4 D, Q5 B.
+            questaoRepository.save(novaQuestao(oQueERpg,
+                    "Qual é o papel do mestre numa mesa de RPG?",
+                    "Controlar os personagens de todos os jogadores",
+                    "Narrar o mundo, interpretar os personagens não jogadores e arbitrar as regras",
+                    "Apenas rolar os dados no lugar dos jogadores",
+                    "Preencher a ficha de cada jogador",
+                    Alternativa.B));
+            questaoRepository.save(novaQuestao(oQueERpg,
+                    "O que cada jogador controla normalmente na mesa?",
+                    "O seu próprio personagem",
+                    "O cenário e todos os monstros",
+                    "As regras do sistema",
+                    "O ritmo da campanha inteira",
+                    Alternativa.A));
+            questaoRepository.save(novaQuestao(oQueERpg,
+                    "O que significa a sigla RPG?",
+                    "Rapid Player Game",
+                    "Random Probability Game",
+                    "Role-Playing Game, ou jogo de interpretação de papéis",
+                    "Real Place Guide",
+                    Alternativa.C));
+            questaoRepository.save(novaQuestao(oQueERpg,
+                    "O que acontece quando o resultado de uma ação do personagem é incerto?",
+                    "O mestre decide sozinho, sem consultar as regras",
+                    "O jogador perde a vez automaticamente",
+                    "A sessão termina imediatamente",
+                    "Rola-se um dado e o resultado é interpretado conforme as regras",
+                    Alternativa.D));
+            questaoRepository.save(novaQuestao(oQueERpg,
+                    "O que é uma campanha de RPG?",
+                    "Uma única rolagem de dados",
+                    "Uma sequência de sessões que contam uma história contínua",
+                    "Um dado de vinte lados",
+                    "A ficha de um personagem",
+                    Alternativa.B));
+
+            // Questões do módulo 5 "Motivações e histórico" (ids 6 a 10). Gabarito: Q6 A, Q7 C, Q8 D, Q9 B, Q10 C.
+            questaoRepository.save(novaQuestao(motivacoes,
+                    "Segundo a aula, o que todo personagem precisa para estar na aventura?",
+                    "Um desejo, um medo e um motivo",
+                    "Apenas uma arma poderosa",
+                    "Um mapa completo do mundo",
+                    "Um nome em latim",
+                    Alternativa.A));
+            questaoRepository.save(novaQuestao(motivacoes,
+                    "Para que serve o histórico (background) de um personagem?",
+                    "Substituir a ficha de personagem",
+                    "Aumentar os pontos de vida",
+                    "Explicar de onde o personagem vem e justificar suas escolhas",
+                    "Definir quem será o mestre",
+                    Alternativa.C));
+            questaoRepository.save(novaQuestao(motivacoes,
+                    "O que é a motivação de um personagem?",
+                    "A roupa que ele veste",
+                    "A quantidade de ouro inicial",
+                    "O número de aulas do curso",
+                    "A razão que impulsiona as ações dele",
+                    Alternativa.D));
+            questaoRepository.save(novaQuestao(motivacoes,
+                    "Qual destes é um bom gancho de histórico para um personagem?",
+                    "A lista de preços da taverna",
+                    "Um segredo de família que ainda o assombra",
+                    "A regra de iniciativa do sistema",
+                    "O número da página do manual",
+                    Alternativa.B));
+            questaoRepository.save(novaQuestao(motivacoes,
+                    "Por que um medo ou defeito pode tornar o personagem mais interessante?",
+                    "Porque o torna invencível",
+                    "Porque dispensa a interpretação",
+                    "Porque cria conflitos e oportunidades de interpretação",
+                    "Porque o impede de entrar na aventura",
+                    Alternativa.C));
+
+            // Aulas concluídas (6 registros), sempre depois da data da matrícula.
+            aulaConcluidaRepository.save(novaAulaConcluida(matricula1, aula1, LocalDateTime.now().minusDays(18)));
+            aulaConcluidaRepository.save(novaAulaConcluida(matricula1, aula2, LocalDateTime.now().minusDays(17)));
+            aulaConcluidaRepository.save(novaAulaConcluida(matricula2, aula8, LocalDateTime.now().minusDays(14)));
+            aulaConcluidaRepository.save(novaAulaConcluida(matricula3, aula1, LocalDateTime.now().minusDays(9)));
+            aulaConcluidaRepository.save(novaAulaConcluida(matricula4, aula5, LocalDateTime.now().minusDays(6)));
+            aulaConcluidaRepository.save(novaAulaConcluida(matricula5, aula8, LocalDateTime.now().minusDays(4)));
+
+            // Resultados de quiz (3 registros). A nota mínima de aprovação é 70 (RN03).
+            resultadoQuizRepository.save(novoResultadoQuiz(matricula1, oQueERpg, 80, LocalDateTime.now().minusDays(17)));
+            resultadoQuizRepository.save(novoResultadoQuiz(matricula2, motivacoes, 100, LocalDateTime.now().minusDays(14)));
+            resultadoQuizRepository.save(novoResultadoQuiz(matricula5, motivacoes, 60, LocalDateTime.now().minusDays(4)));
+
+            // Cenário resultante no "Meus cursos":
+            // Ana/curso 3: 100% e nota 100 -> CONCLUIDO.
+            // Ana/curso 1: 2 de 4 aulas = 50% (nota 80, mas aulas incompletas) -> EM_ANDAMENTO.
+            // Igor/curso 3: 100% das aulas, mas nota 60 < 70 -> EM_ANDAMENTO (viola a RN03, para a demonstração).
+            // Caio/curso 1: 1 de 4 aulas = 25%. Helena/curso 2: 1 de 3 aulas = 33%.
         };
     }
 
@@ -258,5 +375,65 @@ public class DadosIniciais {
         matricula.setCurso(curso);
         matricula.setDataMatricula(dataMatricula);
         return matricula;
+    }
+
+    /**
+     * Monta uma questão de quiz (sem salvar). Integrante 5.
+     *
+     * @param modulo          módulo já salvo ao qual o quiz pertence
+     * @param enunciado       texto da pergunta (até 500 caracteres)
+     * @param alternativaA    texto da alternativa A (até 200 caracteres)
+     * @param alternativaB    texto da alternativa B (até 200 caracteres)
+     * @param alternativaC    texto da alternativa C (até 200 caracteres)
+     * @param alternativaD    texto da alternativa D (até 200 caracteres)
+     * @param respostaCorreta letra da alternativa correta
+     * @return questão preenchida, pronta para o {@code save}
+     */
+    private Questao novaQuestao(Modulo modulo, String enunciado, String alternativaA, String alternativaB,
+                                String alternativaC, String alternativaD, Alternativa respostaCorreta) {
+        Questao questao = new Questao();
+        questao.setModulo(modulo);
+        questao.setEnunciado(enunciado);
+        questao.setAlternativaA(alternativaA);
+        questao.setAlternativaB(alternativaB);
+        questao.setAlternativaC(alternativaC);
+        questao.setAlternativaD(alternativaD);
+        questao.setRespostaCorreta(respostaCorreta);
+        return questao;
+    }
+
+    /**
+     * Monta o registro de uma aula concluída (sem salvar). Integrante 5.
+     *
+     * @param matricula     matrícula já salva
+     * @param aula          aula já salva, do curso da matrícula
+     * @param dataConclusao data e hora da conclusão
+     * @return aula concluída preenchida, pronta para o {@code save}
+     */
+    private AulaConcluida novaAulaConcluida(Matricula matricula, Aula aula, LocalDateTime dataConclusao) {
+        AulaConcluida aulaConcluida = new AulaConcluida();
+        aulaConcluida.setMatricula(matricula);
+        aulaConcluida.setAula(aula);
+        aulaConcluida.setDataConclusao(dataConclusao);
+        return aulaConcluida;
+    }
+
+    /**
+     * Monta o resultado de um quiz (sem salvar). Integrante 5.
+     *
+     * @param matricula      matrícula já salva
+     * @param modulo         módulo já salvo, do curso da matrícula
+     * @param nota           percentual de acertos, de 0 a 100 (aprovação: 70 ou mais)
+     * @param dataRealizacao data e hora da tentativa
+     * @return resultado preenchido, pronto para o {@code save}
+     */
+    private ResultadoQuiz novoResultadoQuiz(Matricula matricula, Modulo modulo, int nota,
+                                            LocalDateTime dataRealizacao) {
+        ResultadoQuiz resultado = new ResultadoQuiz();
+        resultado.setMatricula(matricula);
+        resultado.setModulo(modulo);
+        resultado.setNota(nota);
+        resultado.setDataRealizacao(dataRealizacao);
+        return resultado;
     }
 }
