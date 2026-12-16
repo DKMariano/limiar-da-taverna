@@ -731,3 +731,42 @@ Componente (app.ts)  →  Service (aluno-service.ts)  →  /api/alunos
 - *"Acrescente um item ao menu"*: uma linha em `itensMenu` (`app.ts`), com uma rota que exista em `app.routes.ts`.
 - *"Mostre o e-mail do aluno no seletor"*: no `app.html`, trocar `{{ aluno.nome }}` por `{{ aluno.nome }} ({{ aluno.email }})`. O model já tem `email`.
 - *"Mude a cor do site"*: trocar `mat.$orange-palette` no `styles.scss`.
+
+### 2.2 Pasta `shared/` (o que todas as telas usam) e aluno lembrado no F5
+
+**Regra:** o que serve a mais de uma funcionalidade fica em `src/app/shared/` (RNF01, barema A1).
+
+| Arquivo | Papel | Como usar numa tela |
+|---|---|---|
+| `services/aviso-service.ts` | Todos os avisos e perguntas ao usuário | `private readonly avisoService = inject(AvisoService);` |
+| `components/dialogo-confirmacao/` | Diálogo "Sim" ou "Não" | Não se usa direto: quem abre é o `AvisoService` |
+| `components/dialogo-erro/` | Diálogo de erro | Idem |
+| `pipes/categoria-pipe.ts` | `CENARIOS` → `Cenários` | `{{ curso.categoria \| categoria }}` |
+| `pipes/status-pipe.ts` | `PUBLICADO` → `Publicado` | `{{ curso.status \| status }}` |
+| `form/formulario-service.ts` | Mensagem de erro de cada campo | `<mat-error>{{ formularioService.mensagemErro(form.controls.titulo) }}</mat-error>` |
+| `model/erro-resposta.ts` | Formato do JSON de erro, igual ao `ErroResposta` do back | Usado pelo `AvisoService` |
+
+**Qual aviso usar**
+| Situação | Método | O que aparece |
+|---|---|---|
+| A ação deu certo | `avisoService.sucesso('Curso salvo.')` | Snackbar (aviso no rodapé) |
+| A ação falhou (salvar, excluir, matricular) | `avisoService.erro(erro)` | Snackbar com a mensagem do back |
+| A tela não conseguiu carregar | `avisoService.erroAoCarregar(erro)` | Diálogo de erro |
+| Antes de excluir | `avisoService.confirmar('Deseja excluir?')` | Diálogo Sim/Não; devolve `true` só no Sim |
+
+**De onde vem o texto do erro (barema C3)?** Do back. No 409, o `RegraNegocioException` do service Java vira `{status, mensagem, erros}`, e o front mostra a `mensagem`. No 400, mostra também a lista `erros`. Com o back desligado não há JSON, então aparece "Não foi possível conectar ao servidor. Verifique se ele está ligado."
+
+**Por que um service só para os avisos?** Para não repetir em cada tela o código de abrir snackbar e diálogo. Mudou o tempo do aviso? Altera-se um lugar só (`duration: 5000`, em milissegundos).
+
+**Por que o "Não" vem antes do "Sim"?** O diálogo põe o foco no primeiro botão. Assim, um Enter sem querer não exclui nada.
+
+**Pipe:** função que muda como um valor **aparece**, sem mudar o valor. Para o back continua indo `CENARIOS`.
+
+**Aluno lembrado no F5:** `localStorage` é um espaço do navegador que guarda textos e sobrevive ao F5. O `AlunoService` grava o id em `selecionar()` e lê em `selecionarInicial()`. Só o **id** é guardado: os dados do aluno vêm sempre da API. Se o id não existir mais, vale o primeiro da lista.
+- `alunos.find(...)`: procura o aluno com aquele id; se não achar, devolve `undefined`.
+- `?? alunos[0]`: se o lado esquerdo for `null` ou `undefined`, usa o da direita.
+
+**Exemplos de alteração ao vivo**
+- *"Categoria nova no curso"*: no back, um valor no enum `CategoriaCurso`; no front, um `case` no `categoria-pipe.ts`.
+- *"O aviso deve sumir em 3 segundos"*: `duration: 3000` no `aviso-service.ts`.
+- *"Mude o texto de campo obrigatório"*: `formulario-service.ts`.
