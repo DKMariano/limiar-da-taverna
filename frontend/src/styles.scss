@@ -1,0 +1,86 @@
+// Estilos globais: tema do Angular Material e classes usadas em todas as telas.
+@use '@angular/material' as mat;
+
+html {
+  // Para mudar as cores do site inteiro, troque as paletas (ex.: mat.$cyan-palette).
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        tertiary: mat.$green-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+  margin: 0;
+}
+
+h1 {
+  font: var(--mat-sys-headline-medium);
+  margin: 0 0 8px;
+}
+
+// A barra de título acompanha os cantos arredondados do card.
+mat-card {
+  overflow: hidden;
+}
+
+// Barras de título dentro dos cards. A barra do topo tem cor própria em app.scss.
+mat-toolbar {
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: var(--mat-sys-primary-container),
+      container-text-color: var(--mat-sys-on-primary-container),
+    )
+  );
+}
+
+// Ação principal (Salvar, Editar, Sim).
+.btn-primary {
+  @include mat.button-overrides(
+    (
+      protected-container-color: var(--mat-sys-primary),
+      protected-label-text-color: var(--mat-sys-on-primary),
+    )
+  );
+  @include mat.fab-overrides(
+    (
+      small-container-color: var(--mat-sys-primary),
+      small-foreground-color: var(--mat-sys-on-primary),
+    )
+  );
+}
+
+// Ação de excluir ou cancelar.
+.btn-warn {
+  @include mat.button-overrides(
+    (
+      protected-container-color: var(--mat-sys-error),
+      protected-label-text-color: var(--mat-sys-on-error),
+    )
+  );
+  @include mat.fab-overrides(
+    (
+      small-container-color: var(--mat-sys-error),
+      small-foreground-color: var(--mat-sys-on-error),
+    )
+  );
+}
+
+// Ação de adicionar.
+.btn-accent {
+  @include mat.fab-overrides(
+    (
+      small-container-color: var(--mat-sys-tertiary),
+      small-foreground-color: var(--mat-sys-on-tertiary),
+    )
+  );
+}

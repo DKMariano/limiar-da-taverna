@@ -1,0 +1,58 @@
+@use '@angular/material' as mat;
+
+// Fica presa no topo ao rolar a página (menu persistente).
+.barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: var(--mat-sys-primary),
+      container-text-color: var(--mat-sys-on-primary),
+    )
+  );
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-on-primary),
+    )
+  );
+}
+
+.nome-site {
+  color: inherit;
+  text-decoration: none;
+  margin-right: 16px;
+}
+
+.link-ativo {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+// Empurra o seletor de aluno para a direita.
+.espaco {
+  flex: 1 1 auto;
+}
+
+.conteudo {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.botao-menu {
+  display: none;
+}
+
+// Celular: botão de menu no lugar dos links, e só o ícone no seletor de aluno.
+@media (max-width: 767px) {
+  .botao-menu {
+    display: inline-block;
+  }
+
+  .links,
+  .nome-aluno {
+    display: none;
+  }
+}

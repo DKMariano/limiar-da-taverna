@@ -1,0 +1,64 @@
+<mat-toolbar class="barra-superior">
+  <!-- Até 767 px os links somem e este botão abre o mesmo menu -->
+  <button
+    mat-icon-button
+    class="botao-menu"
+    [matMenuTriggerFor]="menuNavegacao"
+    aria-label="Abrir menu de navegação"
+  >
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <a class="nome-site" routerLink="/inicio">Limiar da Taverna</a>
+
+  <nav class="links" aria-label="Navegação principal">
+    @for (item of itensMenu; track item.rota) {
+      <a
+        mat-button
+        [routerLink]="item.rota"
+        routerLinkActive="link-ativo"
+        ariaCurrentWhenActive="page"
+      >
+        {{ item.rotulo }}
+      </a>
+    }
+  </nav>
+
+  <span class="espaco"></span>
+
+  <button
+    mat-button
+    [matMenuTriggerFor]="menuAlunos"
+    [attr.aria-label]="'Trocar aluno. Aluno atual: ' + (alunoAtual()?.nome ?? 'nenhum')"
+  >
+    <mat-icon>person</mat-icon>
+    <span class="nome-aluno">{{ alunoAtual()?.nome ?? 'Sem aluno' }}</span>
+  </button>
+</mat-toolbar>
+
+<mat-menu #menuNavegacao="matMenu">
+  @for (item of itensMenu; track item.rota) {
+    <a mat-menu-item [routerLink]="item.rota">
+      <mat-icon>{{ item.icone }}</mat-icon>
+      <span>{{ item.rotulo }}</span>
+    </a>
+  }
+</mat-menu>
+
+<mat-menu #menuAlunos="matMenu">
+  @for (aluno of alunos(); track aluno.id) {
+    <button mat-menu-item (click)="selecionarAluno(aluno)">
+      <mat-icon>{{ aluno.id === alunoAtual()?.id ? 'check' : 'person' }}</mat-icon>
+      <span>{{ aluno.nome }}</span>
+    </button>
+  } @empty {
+    <button mat-menu-item (click)="carregarAlunos()">
+      <mat-icon>refresh</mat-icon>
+      <span>Tentar novamente</span>
+    </button>
+  }
+</mat-menu>
+
+<main class="conteudo">
+  <router-outlet></router-outlet>
+</main>

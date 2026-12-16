@@ -674,3 +674,60 @@ if (dto.respostas().size() != questoes.size()) {
 - **Efeito:** quem envia menos respostas que questões recebe **409** e **nada é gravado** (o `throw` vem antes do `save`, então a nota anterior fica intacta). Se o `if` ficasse antes do `isEmpty()`, um módulo sem quiz com 1 resposta daria a mensagem errada.
 - **Como testar:** `quiz/07` (2 respostas) e `quiz/10` (4 respostas) agora respondem 409 com *"Responda todas as questões do módulo."* no lugar das mensagens antigas. Para um teste dedicado, copie a `quiz/03` e apague duas respostas → 409. `quiz/03` e `quiz/04` (5 respostas) continuam 200. No H2, `SELECT * FROM RESULTADO_QUIZ WHERE MATRICULA_ID = 3;` não muda.
 - **Observação:** o `if` só compara quantidades. Enviar a mesma questão 5 vezes passa nele e cai na guarda de questão repetida (409 do `quiz/10`).
+
+---
+
+## Parte 2 — Front-end base (Angular)
+
+### 2.1 Projeto, proxy, layout e aluno atual
+
+**Como o projeto foi criado** (comandos do slide do professor):
+- `ng new frontend --style=scss --ssr=false --skip-tests --skip-git --ai-config=none`: Angular 22, componentes standalone, SCSS, sem renderização no servidor e sem arquivos de teste (`.spec.ts`).
+- `ng add @angular/material`: instala o Angular Material e inclui as fontes e os ícones no `index.html`.
+
+**Caminho de uma informação na tela** (é o que o professor pede para explicar no C4):
+```
+Componente (app.ts)  →  Service (aluno-service.ts)  →  /api/alunos
+                                                          │ proxy.conf.js
+                                                          ▼
+                                             Spring (localhost:8080/api/alunos)
+```
+
+**Arquivos** (em `frontend/`)
+| Arquivo | Papel |
+|---|---|
+| `proxy.conf.js` | Encaminha `/api` para `localhost:8080`. O navegador só conversa com `localhost:4200`, por isso não há erro de CORS (RNF16) |
+| `package.json` | O `npm start` roda `ng serve --proxy-config proxy.conf.js`. Com `ng serve` puro, o proxy **não** funciona |
+| `src/styles.scss` | Cores do site (paletas) e classes `btn-primary`, `btn-warn` e `btn-accent` |
+| `src/app/app.ts`, `.html`, `.scss` | Barra superior: menu e seletor de aluno. Aparece em todas as telas |
+| `src/app/app.routes.ts` | Rotas principais |
+| `src/app/cursos/cursos-routes.ts` | Rotas só de Cursos |
+| `src/app/alunos/model/aluno.ts` | Interface `Aluno`, igual ao `AlunoDTO` do back |
+| `src/app/alunos/services/aluno-service.ts` | `GET /api/alunos` e o aluno atual |
+
+**Conceitos**
+| Código | O que faz |
+|---|---|
+| `imports: [...]` no `@Component` | O que o HTML daquele componente usa. Componente do Material que não aparece: confira se está aqui |
+| `@Service()` | O Angular cria um único objeto da classe e o entrega a quem pedir |
+| `inject(AlunoService)` | Pede esse objeto (injeção de dependência) |
+| `signal(valor)` | Variável que avisa a tela quando muda. Lê com `alunos()`, altera com `alunos.set(...)` |
+| `.asReadonly()` | Deixa as telas lerem o aluno atual, mas só o service alterá-lo |
+| `Observable` + `.subscribe({ next, error })` | A requisição só sai no `subscribe`. `next` roda se der certo, `error` se der errado |
+| `@for (...; track ...)` / `@empty` | Repete o bloco para cada item / mostra o bloco se a lista estiver vazia |
+| `@if` | Mostra o bloco só se a condição for verdadeira |
+| `routerLink` / `routerLinkActive` | Navega sem recarregar a página / põe uma classe no link da tela atual |
+| `<router-outlet>` | Lugar onde a tela da rota atual aparece |
+| `loadChildren` | Carrega o código da funcionalidade só quando o usuário entra nela |
+| `[matMenuTriggerFor]` | Liga o botão ao `mat-menu` que ele abre |
+
+**Por que um seletor de aluno?** O sistema não tem login. Matrícula, Meus cursos, Sala de aula e Quiz precisam saber quem é o aluno. Qualquer tela lê assim: `private readonly alunoService = inject(AlunoService);` e depois `this.alunoService.alunoAtual()`.
+
+**Responsivo:** a regra `@media (max-width: 767px)` do `app.scss` esconde os links e mostra o botão de menu. As duas versões usam a mesma lista `itensMenu`.
+
+**Back desligado (barema C3):** aparece um aviso em português e o menu do aluno mostra "Tentar novamente". A tela não trava.
+
+**Exemplos de alteração ao vivo**
+- *"Acrescente um item ao menu"*: uma linha em `itensMenu` (`app.ts`), com uma rota que exista em `app.routes.ts`.
+- *"Mostre o e-mail do aluno no seletor"*: no `app.html`, trocar `{{ aluno.nome }}` por `{{ aluno.nome }} ({{ aluno.email }})`. O model já tem `email`.
+- *"Mude a cor do site"*: trocar `mat.$orange-palette` no `styles.scss`.

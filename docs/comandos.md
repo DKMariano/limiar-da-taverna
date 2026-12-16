@@ -92,12 +92,43 @@ taskkill /PID <numero-da-ultima-coluna> /F
 | Entrar na pasta | `cd frontend` |
 | Instalar dependências (após clonar ou quando o `package.json` mudar) | `npm install` |
 | Subir o front | `npm start` |
-| Criar componente | `ng g c <pasta>/<nome>` |
-| Criar service | `ng g s <pasta>/<nome>` |
+| Criar componente, service, interface ou pipe | `ng g ...` (ver "Gerar arquivos", abaixo) |
 | Parar | **Ctrl+C**, depois **S** |
 
 Abrir no navegador: http://localhost:4200
 O back precisa estar rodando ao mesmo tempo (use **dois terminais**: botão **+** do terminal).
+
+### Gerar arquivos (`ng g`)
+
+`ng g` é a abreviação de `ng generate`: cria os arquivos do Angular com a estrutura básica pronta. Rode dentro de `frontend`; tudo vai para `frontend/src/app/`.
+
+| Comando | O que cria | Para que serve |
+|---|---|---|
+| `ng g c <pasta>/<nome>` | Pasta com `<nome>.ts`, `<nome>.html` e `<nome>.scss` | Componente: uma tela ou parte dela |
+| `ng g s <pasta>/services/<nome>-service` | `<nome>-service.ts` | Service: chamadas HTTP para a API |
+| `ng g interface <pasta>/model/<nome>` | `<nome>.ts` | Model: os campos do JSON, iguais ao DTO do back |
+| `ng g pipe shared/pipes/<nome>` | `<nome>-pipe.ts` | Pipe: muda como um valor aparece (ex.: `MESTRAGEM` → `Mestragem`) |
+
+Os três arquivos de um componente: `.ts` é a lógica, `.html` é o que aparece e `.scss` é a aparência.
+
+Exemplos usados na Parte 2.1:
+
+| Comando | Resultado |
+|---|---|
+| `ng g c inicio` | Tela inicial, em `inicio/` |
+| `ng g c cursos/cursos` | Página de Cursos. O primeiro `cursos` é a pasta da funcionalidade; o segundo é a página |
+| `ng g interface alunos/model/aluno` | Interface `Aluno` (`id`, `nome`, `email`), igual ao `AlunoDTO` |
+| `ng g s alunos/services/aluno-service` | `AlunoService`: busca `/api/alunos` e guarda o aluno atual |
+
+- **Conferir antes de criar:** acrescente `--dry-run` no fim. O Angular mostra o que criaria, sem criar nada.
+- **Criou com o nome errado?** Apague o que foi criado e rode o comando de novo.
+
+### Criar uma tela nova (passo a passo)
+
+1. `ng g c <pasta>/<nome>`
+2. Criar a rota em `src/app/app.routes.ts` (ou no arquivo de rotas da funcionalidade, ex.: `cursos/cursos-routes.ts`).
+3. Acrescentar uma linha em `itensMenu`, no `src/app/app.ts`, para a tela aparecer no menu.
+4. Conferir em http://localhost:4200 se o menu abre a tela.
 
 ---
 
