@@ -40,4 +40,14 @@ public interface AulaRepository extends JpaRepository<Aula, Long> {
      * @return {@code true} se outra aula do módulo já usar esta ordem
      */
     boolean existsByModuloIdAndOrdemAndIdNot(Long moduloId, Integer ordem, Long id);
+
+    /**
+     * RN02: total de aulas do curso (denominador do progresso). Soma as aulas de todos os
+     * módulos do curso. O Spring Data lê "ModuloCurso" como aula.modulo.curso e monta um
+     * "count ... where modulo.curso.id = ?" no banco.
+     *
+     * @param cursoId id do curso
+     * @return quantidade de aulas do curso (0 se o curso não tiver aulas)
+     */
+    long countByModuloCursoId(Long cursoId);
 }
