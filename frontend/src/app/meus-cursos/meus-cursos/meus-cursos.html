@@ -1,0 +1,21 @@
+<mat-card>
+  <mat-toolbar>
+    <h1>Meus cursos</h1>
+  </mat-toolbar>
+
+  <mat-card-content>
+    @if (!alunoAtual()) {
+      <p class="lista-vazia">Escolha um aluno na barra superior.</p>
+    } @else if (cursos(); as lista) {
+      @if (lista.length > 0) {
+        <app-meus-cursos-lista [cursos]="lista"></app-meus-cursos-lista>
+      } @else {
+        <p class="lista-vazia">Você ainda não está matriculado em nenhum curso.</p>
+      }
+    } @else {
+      <div class="carregando">
+        <mat-spinner aria-label="Carregando meus cursos"></mat-spinner>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

@@ -13,5 +13,9 @@ export const routes: Routes = [
     path: 'cursos',
     loadChildren: () => import('./cursos/cursos-routes').then((m) => m.CURSOS_ROUTES),
   },
+  {
+    path: 'meus-cursos',
+    loadComponent: () => import('./meus-cursos/meus-cursos/meus-cursos').then((m) => m.MeusCursos),
+  },
   { path: '**', redirectTo: 'inicio' },
 ];

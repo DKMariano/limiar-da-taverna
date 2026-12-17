@@ -33,7 +33,7 @@ export class Inicio {
       titulo: 'Meus cursos',
       descricao: 'Assista às aulas, faça os quizzes e acompanhe o progresso.',
       icone: 'menu_book',
-      rota: '',
+      rota: '/meus-cursos',
     },
   ];
 }
