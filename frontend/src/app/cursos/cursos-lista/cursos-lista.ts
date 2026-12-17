@@ -21,6 +21,7 @@ export class CursosLista {
   readonly cursos = input.required<Curso[]>();
 
   /** Avisos para a página: cada um leva o curso da linha clicada. */
+  readonly detalhar = output<Curso>();
   readonly editar = output<Curso>();
   readonly publicar = output<Curso>();
   readonly arquivar = output<Curso>();

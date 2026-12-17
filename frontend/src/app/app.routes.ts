@@ -14,6 +14,10 @@ export const routes: Routes = [
     loadChildren: () => import('./cursos/cursos-routes').then((m) => m.CURSOS_ROUTES),
   },
   {
+    path: 'catalogo',
+    loadComponent: () => import('./catalogo/catalogo/catalogo').then((m) => m.Catalogo),
+  },
+  {
     path: 'meus-cursos',
     loadComponent: () => import('./meus-cursos/meus-cursos/meus-cursos').then((m) => m.MeusCursos),
   },

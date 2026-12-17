@@ -1,0 +1,16 @@
+// Espaço entre um módulo e o próximo.
+:host {
+  display: block;
+  margin-bottom: 16px;
+}
+
+// Título comprido quebra a linha em vez de alargar a página.
+h2 {
+  overflow-wrap: anywhere;
+}
+
+// No celular os botões descem para a linha de baixo quando não cabem.
+mat-card-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
