@@ -1,0 +1,35 @@
+.subtitulo {
+  margin: 0 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.questao {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  overflow-wrap: break-word;
+}
+
+.enunciado {
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+mat-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resultado {
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.acoes-resultado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}

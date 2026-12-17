@@ -17,5 +17,9 @@ export const routes: Routes = [
     path: 'meus-cursos',
     loadComponent: () => import('./meus-cursos/meus-cursos/meus-cursos').then((m) => m.MeusCursos),
   },
+  {
+    path: 'matriculas/:id/quiz/:moduloId',
+    loadComponent: () => import('./quiz/quiz/quiz').then((m) => m.Quiz),
+  },
   { path: '**', redirectTo: 'inicio' },
 ];
