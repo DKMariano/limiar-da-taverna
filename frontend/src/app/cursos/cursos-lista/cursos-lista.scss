@@ -1,0 +1,18 @@
+// No celular a tabela rola dentro desta caixa, e não a página inteira (barema B2).
+.rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 700px;
+}
+
+// Mantém os botões lado a lado.
+.acoes {
+  white-space: nowrap;
+
+  button {
+    margin-right: 8px;
+  }
+}

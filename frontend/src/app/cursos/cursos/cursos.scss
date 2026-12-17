@@ -1,0 +1,16 @@
+// Os campos ficam lado a lado e descem para a linha de baixo quando não cabem.
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding: 16px 0;
+
+  mat-form-field {
+    flex: 1 1 200px;
+  }
+
+  // Centraliza os botões na altura dos campos.
+  button {
+    margin-top: 8px;
+  }
+}

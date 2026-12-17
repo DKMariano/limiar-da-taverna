@@ -84,3 +84,16 @@ mat-toolbar {
     )
   );
 }
+
+// Espaço do spinner enquanto a lista carrega.
+.carregando {
+  display: flex;
+  justify-content: center;
+  padding: 32px;
+}
+
+// Mensagem de lista sem registros.
+.lista-vazia {
+  text-align: center;
+  padding: 32px 16px;
+}
