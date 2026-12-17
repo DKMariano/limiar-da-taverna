@@ -930,3 +930,287 @@ Tela `/inicio`, com um card para cada funcionalidade. O enunciado pede "página 
 | Coluna não aparece | Faltou o nome dela na lista `colunas` |
 
 Quando há muitos erros, comece pelo **primeiro** do terminal do `npm start`: os outros costumam ser consequência dele.
+
+---
+
+## Parte 4 — Conteúdo e Matrícula (front-end)
+
+Esta parte entrega três funcionalidades: **módulos e aulas de um curso** (RF02 + RN04), o **Catálogo** (RF03) e a **matrícula** do aluno atual (RF04 + RN01). Tudo segue os moldes da Parte 2: página que chama o service, lista que só mostra, formulário com um componente e duas rotas.
+
+### 4.1 Detalhe do curso (RF02)
+
+**Caminho de uma busca** (é o que o professor pede para explicar no C4):
+```
+Cursos → botão "Módulos e aulas" → /cursos/:id (CursoDetalhe)
+   CursoDetalhe.carregarCurso()   → CursoService.buscarPorId()      → GET /api/cursos/{id}
+   CursoDetalhe.carregarModulos() → ModuloService.listarPorCurso()  → GET /api/cursos/{id}/modulos
+   cada ModuloDetalhe.carregarAulas() → AulaService.listarPorModulo() → GET /api/modulos/{id}/aulas
+                                          │ proxy.conf.js
+                                          ▼
+   Spring (localhost:8080) → Controller → Service Java → Repository
+```
+
+**Arquivos novos** (em `src/app/`)
+| Arquivo | Papel |
+|---|---|
+| `modulos/model/modulo.ts` | Interfaces `Modulo` (igual ao `ModuloSaidaDTO`) e `ModuloEntrada` (igual ao `ModuloEntradaDTO`, sem id e sem `cursoId`) |
+| `modulos/services/modulo-service.ts` | `listarPorCurso`, `buscarPorId`, `salvar` (POST ou PUT) e `excluir` |
+| `aulas/model/aula.ts` | Interfaces `Aula` e `AulaEntrada`; lista `TIPOS_AULA` (`VIDEO`, `TEXTO`) |
+| `aulas/services/aula-service.ts` | `listarPorModulo`, `buscarPorId`, `salvar` (POST ou PUT) e `excluir` |
+| `shared/pipes/tipo-aula-pipe.ts` | `VIDEO` → `Vídeo`, `TEXTO` → `Texto` (`{{ aula.tipo \| tipoAula }}`) |
+| `aulas/aulas-lista/` | **Lista:** só a tabela de aulas. Não chama o service |
+| `modulos/modulo-detalhe/` | Card de **um módulo**, com a tabela das aulas dele e os botões. Busca as próprias aulas |
+| `cursos/curso-detalhe/` | **Página** `/cursos/:id`: dados do curso e um card por módulo |
+| `modulos/modulo-form/` e `aulas/aula-form/` | Formulários (seções 4.2 e 4.3) |
+
+**Acréscimos em arquivos que já existiam**
+| Arquivo | O que ganhou |
+|---|---|
+| `cursos/cursos-lista/cursos-lista.ts` e `.html` | `output` `detalhar` e o botão "Módulos e aulas" (ícone `list`) |
+| `cursos/cursos/cursos.ts` e `.html` | Método `detalhar(curso)`, que navega para `/cursos/:id`, e o `(detalhar)` na lista |
+| `cursos/cursos-routes.ts` | As rotas do detalhe, dos módulos e das aulas (seção 4.5) |
+
+**Por que `API = '/api'` nos dois services?** Os endereços começam de dois jeitos: `/api/cursos/{cursoId}/modulos` (listar e criar, o módulo ainda não tem id) e `/api/modulos/{id}` (buscar, editar e excluir). O mesmo vale para aulas (`/api/modulos/{moduloId}/aulas` e `/api/aulas/{id}`). No `CursoService`, que só usa `/api/cursos`, a constante é `'/api/cursos'`.
+
+**Por que os módulos só são pedidos depois do curso?** Em `CursoDetalhe.carregarCurso()`, `carregarModulos()` só roda dentro do `next` da busca do curso. Se o curso não existe (404) ou o back está desligado, a primeira requisição falha, aparece **um único aviso** (`AvisoService.erro`) e a tela volta para `/cursos`. Se as duas fossem pedidas juntas, o usuário veria dois erros para o mesmo problema.
+
+**O que a tela mostra em cada momento**
+| Signal | Valor | Aparece |
+|---|---|---|
+| `curso()` | `null` | Spinner "Carregando curso" (tela toda) |
+| `modulos()` | `null` | Dados do curso e spinner "Carregando módulos" |
+| `modulos()` | lista vazia | "Nenhum módulo cadastrado." (o `@empty` do `@for`) |
+| `modulos()` | com itens | Um `app-modulo-detalhe` por módulo |
+| `aulas()` (dentro de cada módulo) | `null` | Spinner "Carregando aulas" |
+| `aulas()` | lista vazia | "Nenhuma aula neste módulo." |
+| `aulas()` | com itens | Tabela de aulas |
+
+Se a busca de módulos ou de aulas falhar, o signal recebe `[]` (e não fica `null`), para o spinner não girar para sempre; o aviso aparece em diálogo (`erroAoCarregar`).
+
+**Comunicação página → módulo → tabela** (`input()` desce, `output()` sobe):
+```
+CursoDetalhe (página)
+  │  [modulo]="modulo"                      ▲  (excluir)="excluirModulo($event)"
+  ▼                                         │
+ModuloDetalhe (card)
+  │  [aulas]="aulas"                        ▲  (editar)="editarAula($event)"
+  ▼                                         │  (excluir)="excluirAula($event)"
+AulasLista (tabela)
+```
+| Componente | Chama HTTP? | O que faz |
+|---|---|---|
+| `CursoDetalhe` | Sim | Busca o curso e os módulos; **exclui módulo** (`ModuloService.excluir`) |
+| `ModuloDetalhe` | Sim | Busca as aulas do módulo; **exclui aula** (`AulaService.excluir`); navega para editar a aula |
+| `AulasLista` | **Não** | Só mostra a tabela e avisa com `editar.emit(aula)` e `excluir.emit(aula)` |
+
+O botão "Excluir módulo" fica no card, mas quem exclui é a página: o `ModuloDetalhe` apenas faz `excluir.emit(modulo())`. Depois de excluir, `carregarModulos()` (ou `carregarAulas()`) busca tudo de novo no back (barema C2).
+
+**Conceitos**
+| Conceito | Código | O que faz |
+|---|---|---|
+| Entrada obrigatória | `input.required<Modulo>()` | O pai **precisa** enviar o módulo; sem ele, o Angular acusa erro na compilação |
+| Ler a entrada | `modulo().id` | `input()` é um signal: lê-se com parênteses |
+| Aviso para o pai | `output<Modulo>()` e `excluir.emit(modulo())` | O card não exclui; avisa a página, que decide |
+| Busca ao aparecer | `ngOnInit()` → `carregarAulas()` | Cada card busca as próprias aulas quando entra na tela |
+| Repetição e lista vazia | `@for (...; track modulo.id)` + `@empty` | Repete o card por módulo; mostra a mensagem se a lista vier vazia |
+| Pipe | `aula.tipo \| tipoAula` | Mostra "Vídeo" sem mudar o valor `VIDEO` que vai ao back |
+
+### 4.2 Formulário de módulo
+
+**Um componente, duas rotas:** `/cursos/:cursoId/modulos/novo` cria e `/cursos/:cursoId/modulos/edit/:id` edita. Como no `CursoForm`, a diferença é ter ou não o `id` na URL.
+
+**Caminho ao salvar:** `modulo-form.html` → `ModuloForm.salvar()` → `ModuloService.salvar()` → `POST /api/cursos/{cursoId}/modulos` (sem id) ou `PUT /api/modulos/{id}` (com id) → `ModuloController` → `ModuloService` (Java) → `ModuloRepository`. Ao terminar, volta para `/cursos/:cursoId`, que busca os módulos de novo.
+
+**Os ids vêm da URL:** `inject(ActivatedRoute).snapshot.paramMap` guarda `cursoId` (sempre) e `id` (só na edição; `null` se for módulo novo). O curso do módulo novo **não** está no formulário: vai na URL do POST (RNF27).
+
+**F5 na edição (RNF21):** como na Parte 2, nada depende da tela anterior. Ao abrir `/cursos/1/modulos/edit/3`, o `ngOnInit` busca o módulo na API (`GET /api/modulos/3`). Se o id não existir, aparece a mensagem do 404 e a tela volta para o curso.
+
+**Validação: front × back** (os limites do front espelham o `ModuloEntradaDTO`)
+| Campo | Front (`Validators`) | Back (`ModuloEntradaDTO`) |
+|---|---|---|
+| `titulo` | `required`, `maxLength(100)` | `@NotBlank`, `@Size(max = 100)` |
+| `ordem` | `required`, `min(1)`, `pattern('[0-9]+')` (só inteiros) | `@NotNull`, `@Positive` (`Integer`) |
+
+**Demonstrar dado aceito no front e recusado no back (barema C3, caso b):** preencha o título só com espaços. O `Validators.required` aceita (só rejeita texto de tamanho zero), o `@NotBlank` recusa, e o snackbar mostra "Dados inválidos. Corrija os campos indicados. titulo: O título é obrigatório.". O formulário continua preenchido.
+
+**Mensagem de erro de campo:** o `FormularioService` traduz `required`, `minlength`, `maxlength` e `min`. O `pattern` (ex.: ordem 1.5) cai em "Campo inválido.".
+
+### 4.3 Formulário de aula (RN04)
+
+**Duas rotas:** `/cursos/:cursoId/modulos/:moduloId/aulas/nova` e `/cursos/:cursoId/modulos/:moduloId/aulas/edit/:id`. A estrutura é a do `ModuloForm`, com mais três campos. O `moduloId` serve para criar a aula no módulo certo; o `cursoId` serve para voltar à tela do curso.
+
+**Campos e limites** (espelham o `AulaEntradaDTO`)
+| Campo | Front | Back |
+|---|---|---|
+| `titulo` | `required`, `maxLength(100)` | `@NotBlank`, `@Size(max = 100)` |
+| `ordem` | `required`, `min(1)`, `pattern('[0-9]+')` | `@NotNull`, `@Positive` |
+| `tipo` | `required` (select) | `@NotNull` no enum `TipoAula` (valor fora do enum: 400) |
+| `conteudo` | `required`, `maxLength(2000)` | `@NotBlank`, `@Size(max = 2000)` |
+| `duracaoMinutos` | `required`, `min(1)`, `pattern('[0-9]+')` | `@NotNull`, `@Positive` |
+
+**Select de tipo:** `@for (tipo of tiposAula; track tipo)` cria uma `mat-option` para cada valor de `TIPOS_AULA`, e `{{ tipo \| tipoAula }}` mostra "Vídeo" e "Texto". O valor enviado ao back continua `VIDEO` ou `TEXTO`. Por isso o `TipoAulaPipe` precisa estar em `imports` do `AulaForm`.
+
+**Textarea com contador:** o campo `conteudo` tem duas dicas (`mat-hint`): "URL do vídeo ou texto da aula" à esquerda e `{{ form.controls.conteudo.value.length }} / 2000` à direita. O título tem contador igual (`/ 100`).
+
+**Onde a RN04 é verificada:** **sempre no back**. O `AulaService` (Java) pergunta ao banco se a ordem já existe no módulo (`existsByModuloIdAndOrdem` ao criar e `existsByModuloIdAndOrdemAndIdNot` ao editar, que permite manter a ordem que a própria aula já tinha) e responde **409**. O front **não** compara ordens: regra só no front não conta no barema (E1) e o Bruno burlaria.
+
+**O formulário mantém o digitado:** no `error` do `salvar()`, o código faz `avisoService.erro(erro)` (a mensagem do 409 aparece no snackbar) e `salvando.set(false)`. Não navega e não chama `form.reset()`: o usuário só troca a ordem e clica em Salvar de novo.
+
+### 4.4 Catálogo e matrícula (RF03, RF04, RN01)
+
+**Caminho de uma busca:** `catalogo.html` (formulário) → `Catalogo.filtrar()` → `Catalogo.carregar()` → `CatalogoService.listar()` → `GET /api/catalogo?titulo=&categoria=&pagina=0&tamanho=6` → `CatalogoController` → `CatalogoService` (Java) → `CursoRepository.buscarComFiltros`.
+
+**Caminho ao matricular:** botão "Matricular" → `CatalogoLista` (`matricular.emit(curso)`) → `Catalogo.matricular()` → `MatriculaService.matricular(aluno.id, curso.id)` → `POST /api/matriculas` com `{ alunoId, cursoId }` → `MatriculaController` → `MatriculaService` (Java) → `MatriculaRepository`.
+
+**Arquivos novos** (em `src/app/`)
+| Arquivo | Papel |
+|---|---|
+| `catalogo/services/catalogo-service.ts` | `listar(filtro, pagina, tamanho)`; a interface `FiltroCatalogo` (`titulo` e `categoria`, **sem status**) fica neste arquivo |
+| `catalogo/catalogo/` | **Página** `/catalogo`: filtro, paginação e matrícula. É quem chama os services |
+| `catalogo/catalogo-lista/` | **Lista:** só os cards. Recebe `cursos` e `bloqueado`; avisa com `matricular` |
+| `matriculas/model/matricula.ts` | `Matricula` (igual ao `MatriculaSaidaDTO`) e `MatriculaEntrada` (só `alunoId` e `cursoId`) |
+| `matriculas/services/matricula-service.ts` | `matricular(alunoId, cursoId)` |
+
+Acréscimos: `app.routes.ts` (rota `catalogo`), `app.ts` (item "Catálogo" em `itensMenu`) e `inicio/inicio.ts` (`rota: '/catalogo'` no card Catálogo).
+
+**Por que o catálogo NÃO filtra o status no front?** O `CatalogoService` (Java) **sempre** filtra por `PUBLICADO`: o status é fixado no back e não vem do cliente. Se o front mandasse `status=PUBLICADO`, a regra estaria só no front, o que não conta no barema (E1). Além disso, ela seria burlável: no Bruno, `bruno/catalogo/06 Seguranca - status na URL e ignorado` chama `/api/catalogo?status=RASCUNHO` e recebe os mesmos cursos publicados, porque o `CatalogoController` nem tem esse parâmetro. Por isso `FiltroCatalogo` não tem status.
+
+**Por que `Curso` e `Pagina<T>` são reaproveitados?** O JSON do catálogo é o mesmo do `CursoSaidaDTO`, e a página tem o mesmo formato (`PaginaDTO`). Regra do projeto: **um model por conceito**. Criar um `CursoCatalogo` igual ao `Curso` só duplicaria campos e daria dois lugares para corrigir.
+
+**Por que o filtro fica guardado à parte do formulário?** O `filtro` (campo `private`) só muda no `filtrar()`. Assim, quem digita um título e troca de página sem clicar em Filtrar não mistura o texto pela metade com a paginação (igual à Parte 2.4).
+
+**Aluno atual e o botão Matricular:** a página lê `alunoAtual` do `AlunoService` (signal só de leitura) e passa para a lista `[bloqueado]="!alunoAtual() || matriculando()"`.
+| Situação | `bloqueado` | Botões |
+|---|---|---|
+| Back desligado ou alunos ainda não carregaram (`alunoAtual()` é `null`) | `true` | Desativados |
+| Matrícula sendo enviada (`matriculando()` é `true`) | `true` | Desativados (evita clique duplo) |
+| Aluno carregado e nada em andamento | `false` | Ativos |
+
+**Onde a RN01 é verificada:** no `MatriculaService` (Java), que responde **409** em dois casos: curso que não está `PUBLICADO` e aluno já matriculado no curso. O front só mostra a mensagem com `AvisoService.erro(erro)`. A metade "curso não publicado" **não aparece pelo front**, porque o catálogo só lista publicados; ela se testa pelo Bruno (`bruno/matriculas/04 Erro RN01 - curso nao publicado`). A metade "matrícula repetida" se vê no navegador: matricule o mesmo aluno duas vezes no mesmo curso.
+
+### 4.5 Rotas: por que a ordem importa
+
+**(a) `cursos-routes.ts`.** O Angular testa as rotas **na ordem em que estão escritas** e usa a primeira que casa. Só `'novo'` (1 segmento) concorre com `':id'` (1 segmento): se `':id'` viesse antes, `/cursos/novo` abriria o **detalhe do curso** com id `"novo"`, e o back responderia 400 ("Valor inválido para o parâmetro 'id': novo"). As rotas de módulo (3 e 4 segmentos) e de aula (5 e 6 segmentos) têm mais segmentos que `':id'` e nunca colidem com ele.
+
+As 8 rotas, na ordem final (o caminho `''` é o `/cursos`, definido em `app.routes.ts`):
+| # | Caminho | Tela | Segmentos |
+|---|---|---|---|
+| 1 | `''` | `Cursos` | 0 |
+| 2 | `'novo'` | `CursoForm` | 1 |
+| 3 | `'edit/:id'` | `CursoForm` | 2 |
+| 4 | `':id'` | `CursoDetalhe` | 1 |
+| 5 | `':cursoId/modulos/novo'` | `ModuloForm` | 3 |
+| 6 | `':cursoId/modulos/edit/:id'` | `ModuloForm` | 4 |
+| 7 | `':cursoId/modulos/:moduloId/aulas/nova'` | `AulaForm` | 5 |
+| 8 | `':cursoId/modulos/:moduloId/aulas/edit/:id'` | `AulaForm` | 6 |
+
+**(b) `app.routes.ts`.** A rota `'catalogo'` (carregada com `loadComponent`, porque é uma tela só) precisa ficar **antes** de `'**'`. O `'**'` casa com qualquer endereço e redireciona para `inicio`; uma rota colocada depois dele nunca seria alcançada, e o botão do menu levaria ao Início.
+
+### 4.6 Onde cada regra é verificada e o mapa do barema
+
+**Onde cada regra é verificada**
+| Regra | Verificada em | Resposta | O que o front faz |
+|---|---|---|---|
+| RN01: curso `PUBLICADO` e matrícula única | `MatriculaService` (Java) | 409 | Só `AvisoService.erro(erro)` |
+| RN04: ordem de aula única no módulo | `AulaService` (Java) | 409 | Só `AvisoService.erro(erro)`; o formulário mantém o digitado |
+| RN04: excluir aula (ou módulo com aula) que algum aluno já concluiu | Back: chave estrangeira de `aula_concluida`; o `TratadorGlobalExcecoes` a transforma em 409 com mensagem genérica ("Operação não permitida...") | 409 | Só `AvisoService.erro(erro)` |
+| Catálogo só com curso `PUBLICADO` | `CatalogoService` (Java) | (filtra a consulta) | Nada: nem manda o status |
+
+Nenhuma dessas regras é conferida no front. Ele pode ajudar (campo obrigatório, botão desativado), mas **quem garante é o back**.
+
+**Mapa dos critérios do barema na Parte 4**
+| Critério | Onde aparece |
+|---|---|
+| A1 pastas e rotas | Pasta por funcionalidade (`modulos/`, `aulas/`, `catalogo/`, `matriculas/`), página separada da lista, 8 rotas de Cursos na ordem certa; F5 funciona em `/cursos/1`, `/cursos/1/modulos/edit/3` e nas rotas de aula (os ids vêm da URL) |
+| A2 navegação | Botão "Módulos e aulas" na lista de cursos; Voltar e Cancelar; salvar ou excluir devolve à tela do curso já atualizada; "Catálogo" no menu e no card do Início |
+| B1 visual | Mesmos componentes e classes `btn-primary`, `btn-warn` e `btn-accent` das outras telas |
+| B2 responsivo | Cards do catálogo em grade `auto-fit`; tabela de aulas rola dentro de `.rolagem` (a página não rola de lado) |
+| B3 acessibilidade | `aria-label` nos botões ("Editar aula X", "Matricular em X") e nos spinners; rótulo e `mat-error` em cada campo |
+| B4 feedback | Spinner, lista vazia, snackbar de sucesso, confirmação antes de excluir, contadores de caracteres, pipe `tipoAula` |
+| C1 API | HTTP só nos 4 services novos; `API` em constante; interfaces iguais aos DTOs; CRUD completo da 2ª entidade (módulos e aulas) |
+| C2 atualização | `carregarModulos()` e `carregarAulas()` depois de excluir; filtro e paginação feitos no back; F5 mantém a tela |
+| C3 erros | (a) regra: ordem de aula repetida (409) e matrícula repetida (409); (b) dado inválido: título só com espaços; (c) back desligado: aviso em português, tela utilizável e "Matricular" desativado |
+
+**Se algo der errado**
+| Sintoma | Causa provável |
+|---|---|
+| `/cursos/novo` dá erro de parâmetro ("Valor inválido para o parâmetro 'id': novo") | `':id'` está antes de `'novo'` em `cursos-routes.ts` |
+| O botão do menu leva ao Início | A rota não existe, ou foi escrita depois de `'**'` em `app.routes.ts` |
+| `No pipe found with name 'tipoAula'` | Faltou `TipoAulaPipe` em `imports` do componente (`AulaForm` ou `AulasLista`) |
+| "Matricular" desativado | Sem aluno atual (o back está desligado, ou a lista de alunos não carregou) |
+| Aviso de conexão | Back desligado, ou o front foi ligado com `ng serve` em vez de `npm start` (sem proxy) |
+| Coluna nova da tabela de aulas não aparece | O nome dela não foi incluído na lista `colunas` de `aulas-lista.ts` |
+
+### 4.7 Exemplos de alteração ao vivo (critério C4)
+
+**(1) *"Mostre a soma dos minutos das aulas no cabeçalho do módulo"***
+
+Arquivos: `modulos/modulo-detalhe/modulo-detalhe.ts` e `modulo-detalhe.html`.
+
+No `.ts`, acrescente `computed` ao import e crie o signal calculado logo depois de `aulas`:
+```ts
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+```
+```ts
+  /** Soma das durações das aulas do módulo, em minutos. Recalcula sozinha quando aulas() muda. */
+  protected readonly totalMinutos = computed(() =>
+    (this.aulas() ?? []).reduce((soma, aula) => soma + aula.duracaoMinutos, 0),
+  );
+```
+No `.html`, dentro do `mat-card-header`, abaixo do título:
+```html
+<mat-card-header>
+  <h2 mat-card-title>{{ modulo().ordem }}. {{ modulo().titulo }}</h2>
+  <p mat-card-subtitle>Duração total: {{ totalMinutos() }} min</p>
+</mat-card-header>
+```
+**Por que atualiza sozinho:** `computed` lê o signal `aulas()`. Ao excluir (ou criar) uma aula, `carregarAulas()` faz `aulas.set(...)` de novo, e a soma é recalculada e redesenhada sem código extra. Enquanto as aulas carregam (`aulas()` é `null`), o `?? []` faz a soma valer 0.
+
+Conferir no navegador: `/cursos/1`; cada card mostra "Duração total: N min". Exclua uma aula e a soma diminui.
+Caminho: `modulo-detalhe.html` → `totalMinutos()` ← `aulas()` ← `ModuloDetalhe.carregarAulas()` → `AulaService.listarPorModulo()` → `GET /api/modulos/{id}/aulas` → proxy → `AulaController` → `AulaService` (Java) → `AulaRepository`. A conta é só no front: o back já manda `duracaoMinutos` em cada aula.
+
+**(2) *"Acrescente uma coluna na tabela de aulas"*** (ex.: o conteúdo da aula, campo que o `Aula` já tem)
+
+Arquivos: `aulas/aulas-lista/aulas-lista.html` e `aulas-lista.ts`. O model e o back não mudam: o campo já vem no JSON.
+
+Antes, em `aulas-lista.ts`:
+```ts
+protected readonly colunas = ['ordem', 'titulo', 'tipo', 'duracaoMinutos', 'acoes'];
+```
+Depois:
+```ts
+protected readonly colunas = ['ordem', 'titulo', 'tipo', 'conteudo', 'duracaoMinutos', 'acoes'];
+```
+No `aulas-lista.html`, um novo bloco (por exemplo, depois do `matColumnDef="tipo"`):
+```html
+<ng-container matColumnDef="conteudo">
+  <th mat-header-cell *matHeaderCellDef>Conteúdo</th>
+  <td mat-cell *matCellDef="let aula">{{ aula.conteudo }}</td>
+</ng-container>
+```
+A **posição** da coluna na tela é a ordem do nome dentro de `colunas`, e não a ordem dos blocos no HTML. Para outro campo existente (`id`, `moduloId`), o procedimento é o mesmo. O conteúdo pode ter até 2000 caracteres; se a tabela ficar larga, ela rola dentro do card (`.rolagem`).
+
+Conferir no navegador: `/cursos/1`; a coluna "Conteúdo" aparece em todas as tabelas de aulas.
+Caminho: `aulas-lista.html` ← `[aulas]` ← `ModuloDetalhe.aulas()` ← `AulaService.listarPorModulo()` → `GET /api/modulos/{id}/aulas` (a mesma chamada de antes).
+
+**(3) *"Mude o tamanho da página do catálogo"***
+
+Arquivos: `catalogo/catalogo/catalogo.ts` e `catalogo.html`.
+
+Antes (`catalogo.ts`): `private tamanhoPagina = 6;` e (`catalogo.html`): `[pageSizeOptions]="[6, 12, 24]"`.
+Depois (para 9 cursos por página):
+```ts
+private tamanhoPagina = 9;
+```
+```html
+[pageSizeOptions]="[9, 12, 24]"
+```
+O número inicial deve estar na lista de opções do paginador. **Limite:** o back aceita no máximo **50** (`@Max(50)` no `CatalogoController`); acima disso responde 400 "Parâmetro inválido. O tamanho máximo da página é 50." e o diálogo de erro aparece.
+
+Conferir no navegador: `/catalogo`; a primeira página tem 9 cards e o paginador mostra "9" como opção. Na aba Rede (F12), a chamada sai com `tamanho=9`.
+Caminho: `Catalogo.tamanhoPagina` → `CatalogoService.listar()` → `GET /api/catalogo?...&tamanho=9` → proxy → `CatalogoController` → `CatalogoService` (Java) → `CursoRepository.buscarComFiltros`.
+
+**Outros pedidos curtos**
+- *"Mude o texto da lista vazia"*: `cursos/curso-detalhe/curso-detalhe.html` ("Nenhum módulo cadastrado."), `modulos/modulo-detalhe/modulo-detalhe.html` ("Nenhuma aula neste módulo.") ou `catalogo/catalogo/catalogo.html` ("Nenhum curso publicado encontrado."). Só o texto do `<p class="lista-vazia">`.
+- *"Mude o rótulo do botão Matricular"*: `catalogo/catalogo-lista/catalogo-lista.html`, o texto entre as tags do `<button>` e, para o leitor de tela dizer o mesmo, o `aria-label`.
+- *"Mude o rótulo ou o ícone do botão de módulos e aulas"*: `cursos/cursos-lista/cursos-lista.html`, no botão com `(click)="detalhar.emit(curso)"` (`title`, `aria-label` e `<mat-icon>list</mat-icon>`).

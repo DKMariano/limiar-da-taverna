@@ -1,0 +1,48 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <h2 mat-card-title>{{ modulo().ordem }}. {{ modulo().titulo }}</h2>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (aulas(); as aulas) {
+      @if (aulas.length > 0) {
+        <app-aulas-lista
+          [aulas]="aulas"
+          (editar)="editarAula($event)"
+          (excluir)="excluirAula($event)"
+        ></app-aulas-lista>
+      } @else {
+        <p class="lista-vazia">Nenhuma aula neste módulo.</p>
+      }
+    } @else {
+      <div class="carregando">
+        <mat-spinner aria-label="Carregando aulas"></mat-spinner>
+      </div>
+    }
+  </mat-card-content>
+
+  <mat-card-actions>
+    <a
+      mat-raised-button
+      class="btn-primary"
+      [routerLink]="['/cursos', modulo().cursoId, 'modulos', modulo().id, 'aulas', 'nova']"
+      [attr.aria-label]="'Nova aula em ' + modulo().titulo"
+      >Nova aula</a
+    >
+    <a
+      mat-button
+      [routerLink]="['/cursos', modulo().cursoId, 'modulos', 'edit', modulo().id]"
+      [attr.aria-label]="'Editar módulo ' + modulo().titulo"
+      >Editar módulo</a
+    >
+    <button
+      mat-raised-button
+      class="btn-warn"
+      type="button"
+      [attr.aria-label]="'Excluir módulo ' + modulo().titulo"
+      (click)="excluir.emit(modulo())"
+    >
+      Excluir módulo
+    </button>
+  </mat-card-actions>
+</mat-card>

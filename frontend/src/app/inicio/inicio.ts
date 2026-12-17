@@ -27,7 +27,7 @@ export class Inicio {
       titulo: 'Catálogo',
       descricao: 'Encontre um curso publicado e matricule o aluno atual.',
       icone: 'search',
-      rota: '',
+      rota: '/catalogo',
     },
     {
       titulo: 'Meus cursos',

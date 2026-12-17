@@ -1,0 +1,22 @@
+.resumo {
+  padding-top: 16px;
+  overflow-wrap: anywhere;
+
+  h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.dados {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// Fora da barra de título: no celular os botões descem de linha em vez de alargar a página.
+.acoes-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin: 8px 0 16px;
+}

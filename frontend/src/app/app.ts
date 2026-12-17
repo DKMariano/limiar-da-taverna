@@ -34,6 +34,7 @@ export class App implements OnInit {
   protected readonly itensMenu = [
     { rotulo: 'Início', rota: '/inicio', icone: 'home' },
     { rotulo: 'Cursos', rota: '/cursos', icone: 'school' },
+    { rotulo: 'Catálogo', rota: '/catalogo', icone: 'search' },
   ];
 
   protected readonly alunos = signal<Aluno[]>([]);
