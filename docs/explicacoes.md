@@ -891,3 +891,42 @@ Tela `/inicio`, com um card para cada funcionalidade. O enunciado pede "página 
 - *"Acrescente um campo"* (ex.: nível do curso): no back, `Curso`, `CursoEntradaDTO`, `CursoSaidaDTO`, `CursoMapper` e `DadosIniciais`; no front, `Curso`, `CursoEntrada`, o `form` e um `mat-form-field` no HTML.
 
 **Para fazer outro formulário seguindo o molde:** interface de entrada → `buscarPorId` e `salvar` no service → `ng g c` do formulário → `form` com as validações do DTO → HTML → rotas `novo` e `edit/:id` → botões na lista.
+
+### 2.6 Revisão do front base e como criar uma tela nova
+
+**Ajustes da revisão**
+- Os avisos (snackbar) passaram para o **topo** da tela, como nos slides: no rodapé, cobriam os botões Salvar e Cancelar.
+- A barra superior ganhou `role="banner"`, para o leitor de tela reconhecer o cabeçalho.
+
+**O front no barema: onde mostrar cada item**
+| Critério | Onde está | Falta |
+|---|---|---|
+| A1 pastas e rotas | Pasta por funcionalidade + `shared/`; página separada da lista; F5 em `/cursos/edit/3` | Rotas das Partes 4 e 6 |
+| A2 navegação | Menu persistente, Cancelar, volta à lista atualizada após salvar | Catálogo e Meus cursos no menu |
+| B1 visual | Tema único em `styles.scss`, mesmos componentes em todas as telas | Trocar os "Em breve" dos cards |
+| B2 responsivo | 360, 768 e 1280 px, sem rolagem da página; a tabela rola no card | Repetir o teste nas telas novas |
+| B3 acessibilidade | `aria-label` nos botões de ícone, rótulo nos campos, formulário e diálogos pelo teclado | Repetir nas telas novas |
+| B4 feedback | Spinner, avisos, confirmação, `mat-error`, lista vazia, pipes | — |
+| C1 API | HTTP só nos services, `API` em constante, interfaces | CRUD da 2ª entidade (Módulos/Aulas, Parte 4) |
+| C2 atualização | `carregar()` depois de cada ação; filtro no back; F5 mantém | Progresso (Parte 6) |
+| C3 erros | Regra: excluir curso com matrícula. Dado inválido: título só com espaços. Back desligado: aviso e tela utilizável | — |
+
+**Receita de uma tela nova** (exemplo: Catálogo)
+1. **Model:** `ng g interface catalogo/model/...`, com os mesmos campos do DTO. Se já existir (ex.: `Curso`), reaproveite.
+2. **Service:** `ng g s catalogo/services/catalogo-service`, com `API` e um método por endpoint.
+3. **Lista (se houver tabela):** `ng g c catalogo/catalogo-lista`, com `input()` e `output()`.
+4. **Página:** `ng g c catalogo/catalogo`, que chama o service, mostra spinner, lista vazia e avisos.
+5. **Rota:** em `app.routes.ts`, **antes** do `'**'`.
+6. **Acesso:** uma linha em `itensMenu` (`app.ts`) e a `rota` do card em `inicio.ts`.
+7. **Testar:** F5 na tela, back desligado, lista vazia, 360/768/1280 px e só com o teclado.
+
+**Se algo der errado**
+| Mensagem | Causa provável |
+|---|---|
+| `Cannot find module './...'` | Arquivo na pasta errada ou caminho errado no `import` |
+| `'app-...' is not a known element` | Faltou o componente em `imports`, ou ele tem erro de compilação |
+| `No pipe found with name '...'` | Faltou o pipe em `imports` |
+| Tela sem dados e aviso de conexão | Back desligado, ou front ligado com `ng serve` em vez de `npm start` |
+| Coluna não aparece | Faltou o nome dela na lista `colunas` |
+
+Quando há muitos erros, comece pelo **primeiro** do terminal do `npm start`: os outros costumam ser consequência dele.

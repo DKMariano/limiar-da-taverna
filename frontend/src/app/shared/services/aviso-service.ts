@@ -71,9 +71,11 @@ export class AvisoService {
   }
 
   /**
-   * @param texto mensagem mostrada por 5 segundos no rodapé da tela
+   * Fica no topo para não cobrir os botões Salvar e Cancelar dos formulários.
+   *
+   * @param texto mensagem mostrada por 5 segundos
    */
   private abrirSnackBar(texto: string): void {
-    this.snackBar.open(texto, 'X', { duration: 5000 });
+    this.snackBar.open(texto, 'X', { duration: 5000, verticalPosition: 'top' });
   }
 }
