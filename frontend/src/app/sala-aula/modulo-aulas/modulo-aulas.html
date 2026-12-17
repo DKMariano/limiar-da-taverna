@@ -1,0 +1,59 @@
+<h2>{{ modulo().titulo }}</h2>
+
+@if (aulas(); as lista) {
+  @if (lista.length === 0) {
+    <p class="lista-vazia">Nenhuma aula cadastrada neste módulo.</p>
+  } @else {
+    <mat-accordion>
+      @for (aula of lista; track aula.id) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ aula.titulo }}</mat-panel-title>
+            <mat-panel-description>
+              {{ aula.duracaoMinutos }} min
+              @if (concluidas().includes(aula.id)) {
+                · Concluída
+              }
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+          @if (aula.tipo === 'VIDEO') {
+            <a mat-button [href]="aula.conteudo" target="_blank" rel="noopener">
+              <mat-icon>play_circle</mat-icon>
+              Assistir ao vídeo (abre em outra aba)
+            </a>
+          } @else {
+            <p class="conteudo-texto">{{ aula.conteudo }}</p>
+          }
+
+          <mat-action-row>
+            <button
+              mat-raised-button
+              class="btn-primary"
+              [disabled]="concluidas().includes(aula.id)"
+              (click)="concluir.emit(aula)"
+            >
+              {{ concluidas().includes(aula.id) ? 'Aula concluída' : 'Marcar como concluída' }}
+            </button>
+          </mat-action-row>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  }
+} @else {
+  <div class="carregando">
+    <mat-spinner diameter="32" aria-label="Carregando aulas"></mat-spinner>
+  </div>
+}
+
+@if (temQuiz()) {
+  <div class="quiz">
+    <a
+      mat-raised-button
+      class="btn-primary"
+      [routerLink]="['/matriculas', matriculaId(), 'quiz', modulo().id]"
+    >
+      Fazer quiz do módulo
+    </a>
+  </div>
+}
