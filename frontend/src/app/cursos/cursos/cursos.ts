@@ -121,6 +121,15 @@ export class Cursos implements OnInit {
   }
 
   /**
+   * Abre a tela de módulos e aulas do curso.
+   *
+   * @param curso curso da linha clicada
+   */
+  detalhar(curso: Curso): void {
+    this.router.navigate(['/cursos', curso.id]);
+  }
+
+  /**
    * Abre o formulário de edição.
    *
    * @param curso curso da linha clicada

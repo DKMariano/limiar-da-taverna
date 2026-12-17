@@ -1,0 +1,41 @@
+<mat-card>
+  <mat-toolbar>
+    <h1>{{ id ? 'Editar módulo' : 'Novo módulo' }}</h1>
+  </mat-toolbar>
+
+  <mat-card-content>
+    @if (carregando()) {
+      <div class="carregando">
+        <mat-spinner aria-label="Carregando módulo"></mat-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="formulario">
+        <mat-form-field>
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="titulo" />
+          <mat-hint align="end">{{ form.controls.titulo.value.length }} / 100</mat-hint>
+          <mat-error>{{ formularioService.mensagemErro(form.controls.titulo) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Ordem</mat-label>
+          <input matInput type="number" formControlName="ordem" />
+          <mat-hint>Posição do módulo no curso (1, 2, 3...)</mat-hint>
+          <mat-error>{{ formularioService.mensagemErro(form.controls.ordem) }}</mat-error>
+        </mat-form-field>
+
+        <div class="acoes-formulario">
+          <a mat-button [routerLink]="['/cursos', cursoId]">Cancelar</a>
+          <button
+            mat-raised-button
+            class="btn-primary"
+            type="submit"
+            [disabled]="form.invalid || salvando()"
+          >
+            Salvar
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

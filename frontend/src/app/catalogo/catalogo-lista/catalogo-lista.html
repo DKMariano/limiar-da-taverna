@@ -1,0 +1,26 @@
+<div class="cards">
+  @for (curso of cursos(); track curso.id) {
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <h2 mat-card-title>{{ curso.titulo }}</h2>
+        <p mat-card-subtitle>{{ curso.categoria | categoria }} · {{ curso.cargaHoraria }} h</p>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ curso.descricao }}</p>
+        <p class="instrutor">Instrutor: {{ curso.instrutorNome }}</p>
+      </mat-card-content>
+      <mat-card-actions>
+        <button
+          mat-raised-button
+          class="btn-primary"
+          type="button"
+          [disabled]="bloqueado()"
+          [attr.aria-label]="'Matricular em ' + curso.titulo"
+          (click)="matricular.emit(curso)"
+        >
+          Matricular
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  }
+</div>

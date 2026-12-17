@@ -1,0 +1,66 @@
+<mat-card>
+  <mat-toolbar>
+    <h1>{{ id ? 'Editar aula' : 'Nova aula' }}</h1>
+  </mat-toolbar>
+
+  <mat-card-content>
+    @if (carregando()) {
+      <div class="carregando">
+        <mat-spinner aria-label="Carregando aula"></mat-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="formulario">
+        <mat-form-field>
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="titulo" />
+          <mat-hint align="end">{{ form.controls.titulo.value.length }} / 100</mat-hint>
+          <mat-error>{{ formularioService.mensagemErro(form.controls.titulo) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Ordem</mat-label>
+          <input matInput type="number" formControlName="ordem" />
+          <mat-hint>Posição da aula no módulo</mat-hint>
+          <mat-error>{{ formularioService.mensagemErro(form.controls.ordem) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Tipo</mat-label>
+          <mat-select formControlName="tipo">
+            @for (tipo of tiposAula; track tipo) {
+              <mat-option [value]="tipo">{{ tipo | tipoAula }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ formularioService.mensagemErro(form.controls.tipo) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Conteúdo</mat-label>
+          <textarea matInput formControlName="conteudo" rows="5"></textarea>
+          <mat-hint>URL do vídeo ou texto da aula</mat-hint>
+          <mat-hint align="end">{{ form.controls.conteudo.value.length }} / 2000</mat-hint>
+          <mat-error>{{ formularioService.mensagemErro(form.controls.conteudo) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Duração em minutos</mat-label>
+          <input matInput type="number" formControlName="duracaoMinutos" />
+          <mat-hint>Em minutos inteiros</mat-hint>
+          <mat-error>{{ formularioService.mensagemErro(form.controls.duracaoMinutos) }}</mat-error>
+        </mat-form-field>
+
+        <div class="acoes-formulario">
+          <a mat-button [routerLink]="['/cursos', cursoId]">Cancelar</a>
+          <button
+            mat-raised-button
+            class="btn-primary"
+            type="submit"
+            [disabled]="form.invalid || salvando()"
+          >
+            Salvar
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

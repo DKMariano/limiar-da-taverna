@@ -1,0 +1,47 @@
+<mat-card>
+  <mat-toolbar>
+    <h1>Módulos e aulas</h1>
+  </mat-toolbar>
+
+  <mat-card-content>
+    @if (curso(); as curso) {
+      <section class="resumo">
+        <h2>{{ curso.titulo }}</h2>
+        <p>{{ curso.descricao }}</p>
+        <p class="dados">
+          {{ curso.categoria | categoria }} · {{ curso.status | status }} ·
+          {{ curso.cargaHoraria }} h · Instrutor: {{ curso.instrutorNome }}
+        </p>
+      </section>
+
+      <div class="acoes-cabecalho">
+        <a mat-button routerLink="/cursos">Voltar</a>
+        <a
+          mat-raised-button
+          class="btn-primary"
+          [routerLink]="['/cursos', curso.id, 'modulos', 'novo']"
+          >Novo módulo</a
+        >
+      </div>
+
+      @if (modulos(); as modulos) {
+        @for (modulo of modulos; track modulo.id) {
+          <app-modulo-detalhe
+            [modulo]="modulo"
+            (excluir)="excluirModulo($event)"
+          ></app-modulo-detalhe>
+        } @empty {
+          <p class="lista-vazia">Nenhum módulo cadastrado.</p>
+        }
+      } @else {
+        <div class="carregando">
+          <mat-spinner aria-label="Carregando módulos"></mat-spinner>
+        </div>
+      }
+    } @else {
+      <div class="carregando">
+        <mat-spinner aria-label="Carregando curso"></mat-spinner>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

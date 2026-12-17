@@ -1,0 +1,37 @@
+// Cabem quantos cards de 260px a largura permitir: 1 no celular (360px), 2 no tablet (768px), 3 no desktop (1280px).
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+// Os itens da grade já esticam até a altura da linha; o card ocupa toda essa altura.
+mat-card {
+  height: 100%;
+  min-width: 0;
+}
+
+// Empurra o botão para o rodapé, para todos ficarem alinhados mesmo com textos de tamanhos diferentes.
+mat-card-content {
+  flex: 1;
+}
+
+mat-card-actions {
+  padding: 8px 16px 16px;
+}
+
+// Textos longos quebram dentro do card, sem criar rolagem horizontal na página.
+mat-card-title,
+mat-card-subtitle,
+p {
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: 0;
+}
+
+.instrutor {
+  color: var(--mat-sys-on-surface-variant);
+}

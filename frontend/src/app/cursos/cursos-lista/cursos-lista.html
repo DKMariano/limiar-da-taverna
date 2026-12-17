@@ -31,6 +31,15 @@
         <button
           mat-mini-fab
           class="btn-primary"
+          title="Módulos e aulas"
+          [attr.aria-label]="'Módulos e aulas de ' + curso.titulo"
+          (click)="detalhar.emit(curso)"
+        >
+          <mat-icon>list</mat-icon>
+        </button>
+        <button
+          mat-mini-fab
+          class="btn-primary"
           title="Editar"
           [attr.aria-label]="'Editar ' + curso.titulo"
           (click)="editar.emit(curso)"

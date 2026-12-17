@@ -41,6 +41,7 @@
       @if (pagina.conteudo.length > 0) {
         <app-cursos-lista
           [cursos]="pagina.conteudo"
+          (detalhar)="detalhar($event)"
           (editar)="editar($event)"
           (publicar)="alterarStatus($event, 'PUBLICADO')"
           (arquivar)="alterarStatus($event, 'ARQUIVADO')"
