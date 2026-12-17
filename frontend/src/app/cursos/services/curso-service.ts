@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Pagina } from '../../shared/model/pagina';
-import { Curso, FiltroCursos } from '../model/curso';
+import { Curso, CursoEntrada, FiltroCursos } from '../model/curso';
 
 /** Chamadas HTTP de /api/cursos. Os componentes nunca usam o HttpClient direto (RNF15). */
 @Service()
@@ -22,6 +22,30 @@ export class CursoService {
     return this.httpClient.get<Pagina<Curso>>(this.API, {
       params: { ...filtro, pagina, tamanho },
     });
+  }
+
+  /**
+   * Busca um curso, para preencher o formulário de edição.
+   *
+   * @param id id do curso, vindo da URL
+   * @returns curso encontrado; se não existir, o back responde 404
+   */
+  buscarPorId(id: string): Observable<Curso> {
+    return this.httpClient.get<Curso>(`${this.API}/${id}`);
+  }
+
+  /**
+   * Cria um curso (POST) ou atualiza um existente (PUT).
+   *
+   * @param id id do curso na edição; null para criar
+   * @param curso dados do formulário
+   * @returns curso salvo
+   */
+  salvar(id: string | null, curso: CursoEntrada): Observable<Curso> {
+    if (id) {
+      return this.httpClient.put<Curso>(`${this.API}/${id}`, curso);
+    }
+    return this.httpClient.post<Curso>(this.API, curso);
   }
 
   /**

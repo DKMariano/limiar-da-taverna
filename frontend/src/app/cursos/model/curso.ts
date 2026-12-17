@@ -10,6 +10,19 @@ export interface Curso {
   instrutorNome: string;
 }
 
+/**
+ * Campos do formulário, enviados no POST e no PUT (CursoEntradaDTO do back).
+ * Não tem id nem status: são controlados pelo sistema (RNF27).
+ * Os números ficam null enquanto o campo não é preenchido.
+ */
+export interface CursoEntrada {
+  titulo: string;
+  descricao: string;
+  cargaHoraria: number | null;
+  categoria: string;
+  instrutorId: number | null;
+}
+
 /** Filtros da lista de cursos. Texto vazio quer dizer "sem filtro". */
 export interface FiltroCursos {
   titulo: string;

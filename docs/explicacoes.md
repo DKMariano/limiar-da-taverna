@@ -770,3 +770,124 @@ Componente (app.ts)  →  Service (aluno-service.ts)  →  /api/alunos
 - *"Categoria nova no curso"*: no back, um valor no enum `CategoriaCurso`; no front, um `case` no `categoria-pipe.ts`.
 - *"O aviso deve sumir em 3 segundos"*: `duration: 3000` no `aviso-service.ts`.
 - *"Mude o texto de campo obrigatório"*: `formulario-service.ts`.
+
+### 2.3 Tela Início
+
+Tela `/inicio`, com um card para cada funcionalidade. O enunciado pede "página inicial com acesso às principais funcionalidades" (itens comuns a todos os temas).
+
+| Arquivo (em `src/app/inicio/`) | Papel |
+|---|---|
+| `inicio.ts` | A lista `cards`: título, descrição, ícone e rota de cada um |
+| `inicio.html` | Um `@for` que desenha um `mat-card` por item da lista |
+| `inicio.scss` | A grade responsiva |
+
+**Como funciona:** os cards são **dados** (uma lista no `.ts`), e o HTML é escrito uma vez só. Para mudar ou acrescentar um card, mexe-se apenas na lista.
+
+**"Em breve":** com `rota: ''`, o `@if (card.rota)` é falso (texto vazio vale como falso) e aparece o botão desativado. Quando a tela ficar pronta, basta preencher a rota:
+- Integrante 1: `rota: '/catalogo'` no card Catálogo.
+- Integrante 2: `rota: '/meus-cursos'` no card Meus cursos.
+
+**Tela nova pronta: 3 lugares.** Rota em `app.routes.ts`, linha em `itensMenu` (`app.ts`) e rota do card em `inicio.ts`.
+
+**A grade sem `@media`:** `repeat(auto-fit, minmax(260px, 1fr))` quer dizer "coloque quantas colunas de pelo menos 260px couberem, com larguras iguais". Dá 1 coluna em 360px, 2 em 768px e 3 em 1280px.
+
+**`<a>` ou `<button>`?** `<a routerLink>` leva a outra tela; `<button>` executa uma ação (salvar, excluir). Os leitores de tela dependem dessa diferença (barema B3).
+
+**Exemplos de alteração ao vivo**
+- *"Acrescente um card"*: mais um item na lista `cards`.
+- *"Troque o ícone"*: outro nome em `icone` (lista em https://fonts.google.com/icons).
+- *"Mostre o nome do aluno atual na saudação"*: no `inicio.ts`, `protected readonly alunoAtual = inject(AlunoService).alunoAtual;` e, no HTML, `Olá, {{ alunoAtual()?.nome }}`.
+
+### 2.4 Lista de Cursos (o molde das telas de lista)
+
+**Caminho de uma busca:** `cursos.html` (formulário) → `Cursos.filtrar()` → `Cursos.carregar()` → `CursoService.listar()` → `GET /api/cursos?titulo=&categoria=&status=&pagina=0&tamanho=5` → `CursoController` → `CursoService` (Java) → `CursoRepository`.
+
+| Arquivo (em `src/app/`) | Papel |
+|---|---|
+| `cursos/model/curso.ts` | Interfaces `Curso` (igual ao `CursoSaidaDTO`) e `FiltroCursos`; listas `CATEGORIAS` e `STATUS` |
+| `cursos/services/curso-service.ts` | Chamadas HTTP: `listar`, `alterarStatus`, `excluir` |
+| `cursos/cursos/` | **Página:** filtro, paginação, ações. É quem chama o service |
+| `cursos/cursos-lista/` | **Lista:** só a tabela. Recebe os cursos e avisa quando um botão é clicado |
+| `shared/model/pagina.ts` | `Pagina<T>`, igual ao `PaginaDTO` do back |
+| `shared/paginador-portugues.ts` | Textos do paginador em português, registrados no `app.config.ts` |
+
+**Por que separar página e lista (barema A1)?** A lista só mostra; a página decide. Elas conversam assim:
+- `input()` na lista: a página **envia** dados, com `[cursos]="pagina.conteudo"`.
+- `output()` na lista: a lista **avisa** a página, com `excluir.emit(curso)`; a página escuta com `(excluir)="excluir($event)"`. O `$event` é o curso enviado.
+
+**O que a tela mostra em cada momento**
+| `pagina()` | Aparece |
+|---|---|
+| `null` | Spinner (carregando) |
+| com cursos | Tabela e paginador |
+| com lista vazia | "Nenhum curso encontrado." |
+
+**Por que o filtro só vale ao clicar em Filtrar (ou Enter)?** O `filtro` em uso fica guardado à parte do formulário. Assim, quem digita algo e troca de página sem filtrar não mistura os dois.
+
+**Por que `carregar()` depois de cada ação (barema C2)?** Para a tabela e o total virem de novo do banco, sem recarregar a página.
+
+**RN04 no front:** o front **não** verifica se o curso tem matrícula. Ele manda excluir, o back responde 409, e o `AvisoService` mostra a mensagem. Regra só no front não conta no barema.
+
+**Conceitos**
+| Código | O que faz |
+|---|---|
+| `formBuilder.group({ ... })` | Cria o formulário reativo; cada campo se liga ao HTML por `formControlName` |
+| `getRawValue()` | Os valores preenchidos, num objeto |
+| `(ngSubmit)` | Roda ao clicar no botão `type="submit"` ou apertar Enter |
+| `params: { ...filtro, pagina, tamanho }` | Monta o `?titulo=...&pagina=...` da URL. Os `...` copiam os campos do `filtro` |
+| `matColumnDef` | Define uma coluna. Só aparece se o nome estiver na lista `colunas` do `.ts` |
+| `PageEvent` | O que o paginador informa: `pageIndex` (começa em 0) e `pageSize` |
+| `@if (pagina(); as pagina)` | Se não for `null`, guarda o valor com esse nome para usar no bloco |
+
+**Exemplos de alteração ao vivo**
+- *"Acrescente uma coluna"* (ex.: descrição): um `<ng-container matColumnDef="descricao">` no `cursos-lista.html` e `'descricao'` na lista `colunas`.
+- *"Mude os itens por página"*: `tamanhoPagina` no `cursos.ts` e `[pageSizeOptions]` no `cursos.html`.
+- *"Acrescente um filtro"*: campo na interface `FiltroCursos`, no `formFiltro`, no HTML e, no back, no `CursoController`, no `CursoService` e na consulta do `CursoRepository`.
+- *"Peça confirmação antes de arquivar"*: copiar o `avisoService.confirmar(...)` do método `excluir`.
+
+**Para fazer outra lista seguindo o molde:** model → service → componente de lista (tabela) → página → rota → item no menu.
+
+### 2.5 Formulário de Curso (o molde dos formulários)
+
+**Um componente, duas rotas:** `/cursos/novo` cria e `/cursos/edit/:id` edita. A diferença é ter ou não o `id` na URL.
+
+**Caminho ao salvar:** `curso-form.html` → `CursoForm.salvar()` → `CursoService.salvar()` → `POST /api/cursos` (sem id) ou `PUT /api/cursos/{id}` (com id) → `CursoController` → `CursoService` (Java) → `CursoRepository`.
+
+| Arquivo (em `src/app/`) | Papel |
+|---|---|
+| `cursos/curso-form/` | O formulário: campos, validações e botões |
+| `cursos/cursos-routes.ts` | Rotas `novo` e `edit/:id` |
+| `cursos/model/curso.ts` | Nova interface `CursoEntrada`, igual ao `CursoEntradaDTO` (sem id e sem status, RNF27) |
+| `cursos/services/curso-service.ts` | Novos métodos `buscarPorId` e `salvar` |
+| `instrutores/` | Model e service do campo Instrutor (`GET /api/instrutores`) |
+
+**Validação: front e back**
+| Onde | Para que serve |
+|---|---|
+| Front (`Validators`) | Ajudar quem preenche: erro junto do campo e botão Salvar desativado (RNF20) |
+| Back (`@NotBlank`, `@Size`, `@Positive`) | Garantir de verdade: a API pode ser chamada pelo Bruno, sem passar pelo front |
+
+**Demonstrar dado aceito no front e recusado no back (barema C3, caso b):** preencha o título só com espaços. O `Validators.required` aceita, o `@NotBlank` recusa, e aparece "O título é obrigatório.".
+
+**Recarregar a página de edição (RNF21, barema A1):** o `id` vem da **URL** e o curso é buscado na API quando a tela abre. Nada depende da tela anterior, por isso o F5 funciona. Se o id não existir, aparece a mensagem do 404 e a tela volta para a lista.
+
+**Por que não usamos o resolver dos slides?** Com ele, se a busca falhar (back desligado ou id inexistente), o Angular cancela a navegação e a tela fica em branco. Buscando no `ngOnInit`, dá para mostrar o spinner e a mensagem de erro.
+
+**Conceitos**
+| Código | O que faz |
+|---|---|
+| `titulo: ['', [Validators.required, ...]]` | Valor inicial e validações do campo |
+| `formBuilder.control<number \| null>(null, ...)` | Campo numérico que começa vazio |
+| `snapshot.paramMap.get('id')` | Lê o `:id` da URL; devolve `null` se a rota não tiver |
+| `form.patchValue(curso)` | Preenche os campos que têm o mesmo nome; ignora o resto |
+| `form.invalid` | Verdadeiro se algum campo tiver erro |
+| `<mat-error>` | Só aparece quando o campo está inválido **e** já foi visitado |
+| `[disabled]="form.invalid \|\| salvando()"` | Desativa o botão se houver erro ou se já estiver salvando |
+| `*` no rótulo | O Material põe sozinho quando há `Validators.required` |
+
+**Exemplos de alteração ao vivo**
+- *"O título deve ter no mínimo 5 caracteres"*: no `curso-form.ts`, `Validators.minLength(5)` no `titulo` (a mensagem já existe no `FormularioService`); no back, `@Size(min = 5, max = 100, ...)` no `CursoEntradaDTO`.
+- *"Carga horária máxima de 200 horas"*: no front, `Validators.max(200)` e, no `FormularioService`, um `if (campo.hasError('max'))`; no back, `@Max(200)` no DTO.
+- *"Acrescente um campo"* (ex.: nível do curso): no back, `Curso`, `CursoEntradaDTO`, `CursoSaidaDTO`, `CursoMapper` e `DadosIniciais`; no front, `Curso`, `CursoEntrada`, o `form` e um `mat-form-field` no HTML.
+
+**Para fazer outro formulário seguindo o molde:** interface de entrada → `buscarPorId` e `salvar` no service → `ng g c` do formulário → `form` com as validações do DTO → HTML → rotas `novo` e `edit/:id` → botões na lista.

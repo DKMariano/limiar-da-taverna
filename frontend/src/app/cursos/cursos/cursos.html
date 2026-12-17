@@ -1,5 +1,8 @@
 <mat-card>
-  <mat-toolbar><h1>Cursos</h1></mat-toolbar>
+  <mat-toolbar>
+    <h1>Cursos</h1>
+    <a mat-raised-button class="btn-primary" routerLink="/cursos/novo">Novo curso</a>
+  </mat-toolbar>
 
   <mat-card-content>
     <form [formGroup]="formFiltro" (ngSubmit)="filtrar()" class="filtros">
@@ -28,14 +31,17 @@
         </mat-select>
       </mat-form-field>
 
-      <button mat-raised-button class="btn-primary" type="submit">Filtrar</button>
-      <button mat-button type="button" (click)="limparFiltro()">Limpar</button>
+      <div>
+        <button mat-raised-button class="btn-primary" type="submit">Filtrar</button>
+        <button mat-button type="button" (click)="limparFiltro()">Limpar</button>
+      </div>
     </form>
 
     @if (pagina(); as pagina) {
       @if (pagina.conteudo.length > 0) {
         <app-cursos-lista
           [cursos]="pagina.conteudo"
+          (editar)="editar($event)"
           (publicar)="alterarStatus($event, 'PUBLICADO')"
           (arquivar)="alterarStatus($event, 'ARQUIVADO')"
           (excluir)="excluir($event)"

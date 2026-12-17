@@ -1,3 +1,8 @@
+// Empurra o botão Novo curso para a direita.
+h1 {
+  flex: 1;
+}
+
 // Os campos ficam lado a lado e descem para a linha de baixo quando não cabem.
 .filtros {
   display: flex;
@@ -11,6 +16,6 @@
 
   // Centraliza os botões na altura dos campos.
   button {
-    margin-top: 8px;
+    margin: 8px 8px 0 0;
   }
 }

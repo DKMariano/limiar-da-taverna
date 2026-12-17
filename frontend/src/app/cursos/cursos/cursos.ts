@@ -8,6 +8,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { Router, RouterLink } from '@angular/router';
 import { Pagina } from '../../shared/model/pagina';
 import { CategoriaPipe } from '../../shared/pipes/categoria-pipe';
 import { StatusPipe } from '../../shared/pipes/status-pipe';
@@ -23,6 +24,7 @@ import { CursoService } from '../services/curso-service';
 @Component({
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatCardModule,
     MatToolbarModule,
     MatFormFieldModule,
@@ -42,6 +44,7 @@ import { CursoService } from '../services/curso-service';
 export class Cursos implements OnInit {
   private readonly cursoService = inject(CursoService);
   private readonly avisoService = inject(AvisoService);
+  private readonly router = inject(Router);
   private readonly formBuilder = inject(NonNullableFormBuilder);
 
   protected readonly categorias = CATEGORIAS;
@@ -115,6 +118,15 @@ export class Cursos implements OnInit {
     this.indicePagina = evento.pageIndex;
     this.tamanhoPagina = evento.pageSize;
     this.carregar();
+  }
+
+  /**
+   * Abre o formulário de edição.
+   *
+   * @param curso curso da linha clicada
+   */
+  editar(curso: Curso): void {
+    this.router.navigate(['/cursos/edit', curso.id]);
   }
 
   /**

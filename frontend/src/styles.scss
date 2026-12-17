@@ -97,3 +97,17 @@ mat-toolbar {
   text-align: center;
   padding: 32px 16px;
 }
+
+// Formulários de cadastro: um campo por linha, com os botões no fim, à direita.
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.acoes-formulario {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
