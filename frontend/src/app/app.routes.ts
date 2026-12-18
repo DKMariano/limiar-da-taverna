@@ -17,5 +17,17 @@ export const routes: Routes = [
     path: 'catalogo',
     loadComponent: () => import('./catalogo/catalogo/catalogo').then((m) => m.Catalogo),
   },
+  {
+    path: 'meus-cursos',
+    loadComponent: () => import('./meus-cursos/meus-cursos/meus-cursos').then((m) => m.MeusCursos),
+  },
+  {
+    path: 'matriculas/:id/sala',
+    loadComponent: () => import('./sala-aula/sala-aula/sala-aula').then((m) => m.SalaAula),
+  },
+  {
+    path: 'matriculas/:id/quiz/:moduloId',
+    loadComponent: () => import('./quiz/quiz/quiz').then((m) => m.Quiz),
+  },
   { path: '**', redirectTo: 'inicio' },
 ];

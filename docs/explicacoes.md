@@ -1214,3 +1214,53 @@ Caminho: `Catalogo.tamanhoPagina` → `CatalogoService.listar()` → `GET /api/c
 - *"Mude o texto da lista vazia"*: `cursos/curso-detalhe/curso-detalhe.html` ("Nenhum módulo cadastrado."), `modulos/modulo-detalhe/modulo-detalhe.html` ("Nenhuma aula neste módulo.") ou `catalogo/catalogo/catalogo.html` ("Nenhum curso publicado encontrado."). Só o texto do `<p class="lista-vazia">`.
 - *"Mude o rótulo do botão Matricular"*: `catalogo/catalogo-lista/catalogo-lista.html`, o texto entre as tags do `<button>` e, para o leitor de tela dizer o mesmo, o `aria-label`.
 - *"Mude o rótulo ou o ícone do botão de módulos e aulas"*: `cursos/cursos-lista/cursos-lista.html`, no botão com `(click)="detalhar.emit(curso)"` (`title`, `aria-label` e `<mat-icon>list</mat-icon>`).
+
+
+---
+
+## Parte 6 — Jornada do Aluno (front-end)
+
+### 6.1 Arquivos novos e reaproveitamento
+
+A Parte 6 implementa as três telas do aluno usando o mesmo padrão de `cursos/` e `shared/` e reaproveitando `ModuloService` e `AulaService` da Parte 4:
+
+| Pasta / Arquivo | Papel |
+|---|---|
+| `meus-cursos/` (`MeuCurso`, `MeusCursosService`, `MeusCursosLista`, `MeusCursos`) | Lista os cursos matriculados do aluno atual com barra de progresso e situação (`SituacaoPipe`) |
+| `shared/pipes/situacao-pipe.ts` | Converte `EM_ANDAMENTO` → `Em andamento` e `CONCLUIDO` → `Concluído` |
+| `quiz/` (`Questao`, `RespostaQuestao`, `ResultadoQuiz`, `QuizService`, `Quiz`) | Exibe as questões do módulo, envia respostas para o back e mostra acertos, nota e aprovação |
+| `sala-aula/` (`Progresso`, `ProgressoService`, `ModuloAulas`, `SalaAula`) | Mostra os módulos e aulas do curso, permite marcar aula concluída e abre o quiz do módulo |
+
+Nenhum cálculo de progresso, situação, nota ou aprovação fica no front-end: tudo vem pronto da API.
+
+### 6.2 Por que usamos `effect()` e `buscarMatricula`
+
+- **`effect()` nas três telas:** quando o usuário dá F5, `AlunoService.alunoAtual()` começa `null` até a resposta de `GET /api/alunos` chegar; além disso, o aluno pode ser trocado na barra superior a qualquer momento. O `effect()` no `constructor()` dispara `carregar(aluno.id)` automaticamente sempre que `alunoAtual()` muda. Antes disso, o `@if (!alunoAtual())` no HTML exibe `"Escolha um aluno na barra superior."` para não deixar o spinner girando se o back-end estiver desligado.
+- **`buscarMatricula(alunoId, matriculaId)`:** a API não possui `GET /api/matriculas/{id}`. Por isso, o `MeusCursosService` busca a lista de matrículas do aluno e procura a matrícula da URL com `find()`. Se não pertencer ao aluno atual, a tela exibe `"Esta matrícula não é do aluno atual."` e interrompe o carregamento.
+
+### 6.3 Formulário dinâmico do Quiz (`formBuilder.record`)
+
+Como cada módulo pode ter qualquer quantidade de questões, o `Quiz` usa `this.formBuilder.record<string>({})` em vez de `group` fixo. Quando as questões chegam da API, cada questão ganha um controle obrigatório identificado pelo próprio `questao.id`:
+
+```ts
+this.form.setControl(String(questao.id), this.formBuilder.control('', Validators.required));
+```
+
+Enquanto faltar alguma resposta, `form.invalid` permanece verdadeiro e o botão **Enviar respostas** fica desativado. Ao clicar em **Refazer quiz**, `form.reset()` limpa as seleções e `resultado.set(null)` volta para as perguntas.
+
+### 6.4 Progresso sem recarregar a página
+
+Na `SalaAula`, `progresso` e `concluidas` são `signal`s. Ao clicar em **Marcar como concluída**, `ModuloAulas` emite o evento `concluir` para `SalaAula`, que chama `ProgressoService.marcarConcluida(matriculaId, aula.id)`. Quando o back responde com o `Progresso` atualizado, basta fazer:
+
+```ts
+this.progresso.set(resposta.progresso);
+this.concluidas.set([...this.concluidas(), aula.id]);
+```
+
+A barra de progresso, a marcação `· Concluída` no cabeçalho da aula e o botão desativado atualizam na hora, sem F5.
+
+### 6.5 Exemplos de alteração ao vivo
+
+1. **Mudar o texto da situação em Meus cursos:** em `shared/pipes/situacao-pipe.ts`, alterar a string retornada no `switch` (ex.: `'CONCLUIDO'` → `'Finalizado'`).
+2. **Mostrar a duração ou ordem na lista de Meus cursos:** adicionar o nome da coluna em `colunas` no `meus-cursos-lista.ts` e o respectivo `<ng-container matColumnDef="...">` no `meus-cursos-lista.html`.
+3. **Destacar a nota de aprovação ou mudar o texto do botão na Sala de aula:** editar `quiz/quiz/quiz.html` (usando `res.aprovado`) ou `sala-aula/modulo-aulas/modulo-aulas.html` (texto do botão `"Marcar como concluída"`).

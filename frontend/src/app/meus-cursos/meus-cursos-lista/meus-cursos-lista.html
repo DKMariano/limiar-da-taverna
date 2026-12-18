@@ -1,0 +1,49 @@
+<div class="rolagem">
+  <table mat-table [dataSource]="cursos()">
+    <ng-container matColumnDef="cursoTitulo">
+      <th mat-header-cell *matHeaderCellDef>Curso</th>
+      <td mat-cell *matCellDef="let curso">{{ curso.cursoTitulo }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="dataMatricula">
+      <th mat-header-cell *matHeaderCellDef>Matrícula</th>
+      <td mat-cell *matCellDef="let curso">{{ curso.dataMatricula | date: 'dd/MM/yyyy' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="progresso">
+      <th mat-header-cell *matHeaderCellDef>Progresso</th>
+      <td mat-cell *matCellDef="let curso">
+        <div class="progresso">
+          <mat-progress-bar
+            mode="determinate"
+            [value]="curso.progresso"
+            [attr.aria-label]="'Progresso de ' + curso.cursoTitulo + ': ' + curso.progresso + '%'"
+          ></mat-progress-bar>
+          <span>{{ curso.progresso }}%</span>
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="situacao">
+      <th mat-header-cell *matHeaderCellDef>Situação</th>
+      <td mat-cell *matCellDef="let curso">{{ curso.situacao | situacao }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="acoes">
+      <th mat-header-cell *matHeaderCellDef>Ações</th>
+      <td mat-cell *matCellDef="let curso" class="acoes">
+        <a
+          mat-raised-button
+          class="btn-primary"
+          [routerLink]="['/matriculas', curso.matriculaId, 'sala']"
+          [attr.aria-label]="'Abrir sala de aula de ' + curso.cursoTitulo"
+        >
+          Abrir
+        </a>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+    <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+  </table>
+</div>

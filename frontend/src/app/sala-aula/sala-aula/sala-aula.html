@@ -1,0 +1,48 @@
+<mat-card>
+  <mat-toolbar>
+    <h1>{{ cursoTitulo() || 'Sala de aula' }}</h1>
+    <a mat-button routerLink="/meus-cursos">Meus cursos</a>
+  </mat-toolbar>
+
+  <mat-card-content>
+    @if (!alunoAtual()) {
+      <p class="lista-vazia">Escolha um aluno na barra superior.</p>
+    } @else if (carregando()) {
+      <div class="carregando">
+        <mat-spinner aria-label="Carregando sala de aula"></mat-spinner>
+      </div>
+    } @else if (matriculaInvalida()) {
+      <div class="lista-vazia">
+        <p>Esta matrícula não é do aluno atual.</p>
+        <a mat-button routerLink="/meus-cursos">Voltar para Meus cursos</a>
+      </div>
+    } @else {
+      <div class="progresso-curso">
+        <div class="progresso-texto">
+          <span>Progresso no curso</span>
+          <span>{{ progresso() }}%</span>
+        </div>
+        <mat-progress-bar
+          mode="determinate"
+          [value]="progresso()"
+          [attr.aria-label]="'Progresso no curso: ' + progresso() + '%'"
+        ></mat-progress-bar>
+      </div>
+
+      @if (modulos(); as lista) {
+        @if (lista.length === 0) {
+          <p class="lista-vazia">Nenhum módulo cadastrado neste curso.</p>
+        } @else {
+          @for (modulo of lista; track modulo.id) {
+            <app-modulo-aulas
+              [modulo]="modulo"
+              [matriculaId]="matriculaId"
+              [concluidas]="concluidas()"
+              (concluir)="concluir($event)"
+            ></app-modulo-aulas>
+          }
+        }
+      }
+    }
+  </mat-card-content>
+</mat-card>

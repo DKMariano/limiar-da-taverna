@@ -1,0 +1,79 @@
+<mat-card>
+  <mat-toolbar>
+    <h1>Quiz do módulo</h1>
+  </mat-toolbar>
+
+  <mat-card-content>
+    @if (!alunoAtual()) {
+      <p class="lista-vazia">Escolha um aluno na barra superior.</p>
+    } @else if (carregando()) {
+      <div class="carregando">
+        <mat-spinner aria-label="Carregando quiz"></mat-spinner>
+      </div>
+    } @else if (matriculaInvalida()) {
+      <div class="lista-vazia">
+        <p>Esta matrícula não é do aluno atual.</p>
+        <a mat-button routerLink="/meus-cursos">Voltar para Meus cursos</a>
+      </div>
+    } @else if (resultado(); as res) {
+      <div class="resultado">
+        @if (cursoTitulo()) {
+          <p class="subtitulo">{{ cursoTitulo() }}</p>
+        }
+        <p><strong>Acertos:</strong> {{ res.acertos }} de {{ res.totalQuestoes }}</p>
+        <p><strong>Nota:</strong> {{ res.nota }}%</p>
+        <p><strong>Situação:</strong> {{ res.aprovado ? 'Aprovado' : 'Reprovado' }}</p>
+
+        <div class="acoes-resultado">
+          <a mat-button [routerLink]="['/matriculas', matriculaId, 'sala']">Voltar para a sala</a>
+          <a mat-button routerLink="/meus-cursos">Meus cursos</a>
+          <button mat-raised-button class="btn-primary" type="button" (click)="refazer()">
+            Refazer quiz
+          </button>
+        </div>
+      </div>
+    } @else if (questoes(); as lista) {
+      @if (lista.length === 0) {
+        <div class="lista-vazia">
+          <p>Este módulo não tem quiz.</p>
+          <a mat-button routerLink="/meus-cursos">Voltar para Meus cursos</a>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="enviar()" class="formulario">
+          @if (cursoTitulo()) {
+            <p class="subtitulo">{{ cursoTitulo() }}</p>
+          }
+
+          @for (questao of lista; track questao.id) {
+            <div class="questao">
+              <p class="enunciado" [id]="'questao' + questao.id">
+                {{ $index + 1 }}. {{ questao.enunciado }}
+              </p>
+              <mat-radio-group
+                [formControlName]="questao.id"
+                [attr.aria-labelledby]="'questao' + questao.id"
+              >
+                <mat-radio-button value="A">{{ questao.alternativaA }}</mat-radio-button>
+                <mat-radio-button value="B">{{ questao.alternativaB }}</mat-radio-button>
+                <mat-radio-button value="C">{{ questao.alternativaC }}</mat-radio-button>
+                <mat-radio-button value="D">{{ questao.alternativaD }}</mat-radio-button>
+              </mat-radio-group>
+            </div>
+          }
+
+          <div class="acoes-formulario">
+            <a mat-button routerLink="/meus-cursos">Voltar</a>
+            <button
+              mat-raised-button
+              class="btn-primary"
+              type="submit"
+              [disabled]="form.invalid || enviando()"
+            >
+              Enviar respostas
+            </button>
+          </div>
+        </form>
+      }
+    }
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,24 @@
+// Mantém a rolagem horizontal apenas na tabela em telas pequenas.
+.rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 650px;
+}
+
+.progresso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+
+  mat-progress-bar {
+    flex: 1;
+  }
+}
+
+.acoes {
+  white-space: nowrap;
+}

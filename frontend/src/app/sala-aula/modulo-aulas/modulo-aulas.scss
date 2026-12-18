@@ -1,0 +1,29 @@
+@use '@angular/material' as mat;
+
+h2 {
+  font: var(--mat-sys-title-large);
+  margin: 24px 0 8px;
+}
+
+// Permite que títulos longos quebrem em mais de uma linha no celular.
+mat-expansion-panel {
+  @include mat.expansion-overrides(
+    (
+      header-collapsed-state-height: auto,
+      header-expanded-state-height: auto,
+    )
+  );
+}
+
+mat-expansion-panel-header {
+  padding: 12px 24px;
+}
+
+.conteudo-texto {
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.quiz {
+  margin-top: 16px;
+}
