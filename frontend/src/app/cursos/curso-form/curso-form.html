@@ -43,6 +43,9 @@
 
         <mat-form-field>
           <mat-label>Instrutor</mat-label>
+          @if (perfilInstrutor()) {
+            <mat-hint>Definido pelo instrutor selecionado no cabeçalho.</mat-hint>
+          }
           <mat-select formControlName="instrutorId">
             @for (instrutor of instrutores(); track instrutor.id) {
               <mat-option [value]="instrutor.id">{{ instrutor.nome }}</mat-option>

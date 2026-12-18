@@ -31,6 +31,7 @@ public interface CursoRepository extends JpaRepository<Curso, Long> {
      * @param titulo     trecho do título, ou {@code null} para não filtrar
      * @param categoria  categoria, ou {@code null} para não filtrar
      * @param status     status, ou {@code null} para não filtrar
+     * @param instrutorId ID do instrutor, ou {@code null} para não filtrar
      * @param paginacao  página, tamanho e ordenação
      * @return a página de cursos encontrados
      */
@@ -39,9 +40,11 @@ public interface CursoRepository extends JpaRepository<Curso, Long> {
             WHERE (:titulo IS NULL OR LOWER(c.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')))
               AND (:categoria IS NULL OR c.categoria = :categoria)
               AND (:status IS NULL OR c.status = :status)
+              AND (:instrutorId IS NULL OR c.instrutor.id = :instrutorId)
             """)
     Page<Curso> buscarComFiltros(@Param("titulo") String titulo,
                                  @Param("categoria") CategoriaCurso categoria,
                                  @Param("status") StatusCurso status,
+                                 @Param("instrutorId") Long instrutorId,
                                  Pageable paginacao);
 }
