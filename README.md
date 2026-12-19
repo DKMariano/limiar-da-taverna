@@ -239,7 +239,7 @@ A Área do Aluno concentra as funcionalidades relacionadas à experiência de ap
 |---|---|
 | **Início** | Apresenta a Área do Aluno e os acessos às funcionalidades disponíveis. |
 | **Catálogo** | Exibe os cursos publicados, com busca por título, filtro por categoria e possibilidade de matrícula. |
-| **Meus cursos** | Apresenta as matrículas do aluno selecionado, com progresso e situação de cada curso. |
+| **Meus cursos** | Apresenta as matrículas do aluno selecionado, com progresso e situação de cada curso, e permite cancelar a matrícula após confirmação. |
 | **Sala de aula** | Permite visualizar as aulas dos cursos matriculados e marcar aulas como concluídas. |
 | **Quiz** | Apresenta questões de múltipla escolha dos módulos e realiza a correção automática. |
 
@@ -293,6 +293,8 @@ Além das regras acima, existem proteções para preservar o histórico de apren
 - Uma aula que já foi concluída por algum aluno não pode ser excluída.
 - Um módulo que possui aula concluída ou resultado de quiz registrado não pode ser excluído.
 - Quando uma exclusão é bloqueada por essas condições, a API retorna HTTP `409 Conflict` com uma mensagem correspondente.
+
+A exceção é o cancelamento da matrícula pelo aluno, que apaga o progresso e os resultados de quiz daquela matrícula.
 
 O progresso e a situação das matrículas são calculados a partir dos registros de aulas concluídas e resultados de quiz, não sendo armazenados como valores independentes.
 
@@ -530,6 +532,7 @@ As listagens de alunos e instrutores são utilizadas para alimentar o seletor de
 |---|---|---|---|
 | POST | `/matriculas` | Matricula um aluno em um curso, respeitando RN01 | 201 |
 | GET | `/alunos/{alunoId}/matriculas` | Lista as matrículas do aluno, com progresso e situação | 200 |
+| DELETE | `/matriculas/{id}` | Cancela a matrícula e apaga o progresso e os resultados de quiz dela | 204 |
 
 Exemplo de requisição:
 
@@ -576,6 +579,8 @@ Exemplo representativo de resposta de Meus cursos:
   }
 ]
 ```
+
+Ao cancelar uma matrícula, as aulas concluídas e os resultados de quiz dela são apagados na mesma transação, pois dependem da matrícula. A resposta é `204` sem corpo, ou `404` se a matrícula não existir. Depois disso, o aluno pode se matricular novamente no curso (RN01), começando do zero. Se não restar nenhuma matrícula no curso, ele volta a poder ser excluído (RN04).
 
 ### Progresso e conclusão de aulas
 
