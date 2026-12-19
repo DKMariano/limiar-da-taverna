@@ -3,6 +3,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { AlunoService } from '../../alunos/services/aluno-service';
+import { MatriculaService } from '../../matriculas/services/matricula-service';
 import { AvisoService } from '../../shared/services/aviso-service';
 import { MeusCursosLista } from '../meus-cursos-lista/meus-cursos-lista';
 import { MeuCurso } from '../model/meu-curso';
@@ -19,6 +20,7 @@ export class MeusCursos {
   private readonly meusCursosService = inject(MeusCursosService);
   private readonly alunoService = inject(AlunoService);
   private readonly avisoService = inject(AvisoService);
+  private readonly matriculaService = inject(MatriculaService);
 
   protected readonly alunoAtual = this.alunoService.alunoAtual;
   protected readonly cursos = signal<MeuCurso[] | null>(null);
@@ -31,6 +33,34 @@ export class MeusCursos {
         this.carregar(aluno.id);
       }
     });
+  }
+
+  /**
+   * Cancela a matrícula do aluno no curso, depois da confirmação, e recarrega a lista.
+   * O progresso e as notas de quiz daquela matrícula são apagados no back.
+   *
+   * @param curso curso da linha clicada
+   */
+  cancelarMatricula(curso: MeuCurso): void {
+    this.avisoService
+      .confirmar(
+        `Deseja realmente cancelar sua matrícula em "${curso.cursoTitulo}"? Seu progresso será perdido.`,
+      )
+      .subscribe((confirmou) => {
+        if (!confirmou) {
+          return;
+        }
+        this.matriculaService.cancelar(curso.matriculaId).subscribe({
+          next: () => {
+            this.avisoService.sucesso('Matrícula cancelada.');
+            const aluno = this.alunoAtual();
+            if (aluno) {
+              this.carregar(aluno.id);
+            }
+          },
+          error: (erro) => this.avisoService.erro(erro),
+        });
+      });
   }
 
   /**

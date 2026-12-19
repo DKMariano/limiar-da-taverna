@@ -1,6 +1,8 @@
 package com.uneb.lp3.limiar.controller;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,10 +14,11 @@ import com.uneb.lp3.limiar.dto.MatriculaSaidaDTO;
 import com.uneb.lp3.limiar.service.MatriculaService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Endpoint de matrícula (RF04): POST /api/matriculas (201).
+ * Endpoints de matrícula (RF04): POST /api/matriculas (201) e DELETE /api/matriculas/{id} (204).
  *
  * <p>Só recebe, valida e delega. A RN01 (curso PUBLICADO e matrícula única) fica no MatriculaService.
  * O Integrante 5 acrescenta as rotas de aulas concluídas e quiz em {@code /api/matriculas/{id}/...}.</p>
@@ -37,5 +40,17 @@ public class MatriculaController {
     @ResponseStatus(HttpStatus.CREATED)
     public MatriculaSaidaDTO criar(@RequestBody @Valid MatriculaEntradaDTO dto) {
         return matriculaService.criar(dto);
+    }
+
+    /**
+     * DELETE /api/matriculas/{id}. Cancela a matrícula e apaga o progresso e as notas de quiz dela.
+     * Matrícula inexistente → 404.
+     *
+     * @param id id da matrícula (positivo)
+     */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelar(@PathVariable @Positive(message = "O id deve ser positivo.") Long id) {
+        matriculaService.cancelar(id);
     }
 }

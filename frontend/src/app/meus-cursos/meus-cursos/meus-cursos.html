@@ -8,7 +8,10 @@
       <p class="lista-vazia">Escolha um aluno na barra superior.</p>
     } @else if (cursos(); as lista) {
       @if (lista.length > 0) {
-        <app-meus-cursos-lista [cursos]="lista"></app-meus-cursos-lista>
+        <app-meus-cursos-lista
+          [cursos]="lista"
+          (cancelar)="cancelarMatricula($event)"
+        ></app-meus-cursos-lista>
       } @else {
         <p class="lista-vazia">Você ainda não está matriculado em nenhum curso.</p>
       }
