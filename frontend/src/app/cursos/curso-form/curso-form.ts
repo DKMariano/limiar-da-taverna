@@ -10,6 +10,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Instrutor } from '../../instrutores/model/instrutor';
 import { InstrutorService } from '../../instrutores/services/instrutor-service';
+import { PerfilService } from '../../shared/services/perfil-service';
 import { FormularioService } from '../../shared/form/formulario-service';
 import { CategoriaPipe } from '../../shared/pipes/categoria-pipe';
 import { AvisoService } from '../../shared/services/aviso-service';
@@ -40,6 +41,7 @@ import { CursoService } from '../services/curso-service';
 export class CursoForm implements OnInit {
   private readonly cursoService = inject(CursoService);
   private readonly instrutorService = inject(InstrutorService);
+  private readonly perfilService = inject(PerfilService);
   private readonly avisoService = inject(AvisoService);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(NonNullableFormBuilder);
@@ -50,6 +52,7 @@ export class CursoForm implements OnInit {
 
   protected readonly categorias = CATEGORIAS;
   protected readonly instrutores = signal<Instrutor[]>([]);
+  protected readonly perfilInstrutor = () => this.perfilService.perfilAtual() === 'INSTRUTOR';
 
   /** Na edição, mostra o spinner até o curso chegar. */
   protected readonly carregando = signal(this.id !== null);
@@ -73,7 +76,22 @@ export class CursoForm implements OnInit {
   /** Carrega os instrutores do campo de seleção e, na edição, o curso. */
   ngOnInit(): void {
     this.instrutorService.listar().subscribe({
-      next: (instrutores) => this.instrutores.set(instrutores),
+      next: (instrutores) => {
+        this.instrutores.set(instrutores);
+
+        // Na Área do Instrutor, o curso fica associado ao perfil selecionado.
+        // O campo continua disponível na área geral/administrativa já existente.
+        if (this.perfilService.perfilAtual() === 'INSTRUTOR' && !this.instrutorService.instrutorAtual()) {
+          this.instrutorService.selecionarInicial(instrutores);
+        }
+        const instrutorAtual = this.instrutorService.instrutorAtual();
+        if (this.perfilService.perfilAtual() === 'INSTRUTOR' && instrutorAtual) {
+          if (!this.id) {
+            this.form.controls.instrutorId.setValue(instrutorAtual.id);
+          }
+          this.form.controls.instrutorId.disable();
+        }
+      },
       error: (erro) => this.avisoService.erro(erro),
     });
     if (this.id) {

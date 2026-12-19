@@ -47,7 +47,7 @@ public class CatalogoService {
         PageRequest paginacao = PageRequest.of(pagina, tamanho, Sort.by("titulo"));
 
         return PaginaDTO.de(
-                cursoRepository.buscarComFiltros(tituloFiltro, categoria, StatusCurso.PUBLICADO, paginacao)
+                cursoRepository.buscarComFiltros(tituloFiltro, categoria, StatusCurso.PUBLICADO, null, paginacao)
                         .map(cursoMapper::paraSaidaDTO));
     }
 }

@@ -30,7 +30,7 @@
   text-underline-offset: 6px;
 }
 
-// Empurra o seletor de aluno para a direita.
+// Empurra o seletor de perfil para a direita.
 .espaco {
   flex: 1 1 auto;
 }
@@ -45,14 +45,14 @@
   display: none;
 }
 
-// Celular: botão de menu no lugar dos links, e só o ícone no seletor de aluno.
+// Celular: botão de menu no lugar dos links, e só o ícone no seletor de perfil.
 @media (max-width: 767px) {
   .botao-menu {
     display: inline-block;
   }
 
   .links,
-  .nome-aluno {
+  .nome-perfil {
     display: none;
   }
 }

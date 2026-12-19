@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
@@ -23,6 +23,9 @@ import { MeuCurso } from '../model/meu-curso';
 })
 export class MeusCursosLista {
   readonly cursos = input.required<MeuCurso[]>();
+
+  /** Emitido ao clicar em "Cancelar matrícula"; quem confirma e chama a API é a página. */
+  readonly cancelar = output<MeuCurso>();
 
   protected readonly colunas = ['cursoTitulo', 'dataMatricula', 'progresso', 'situacao', 'acoes'];
 }

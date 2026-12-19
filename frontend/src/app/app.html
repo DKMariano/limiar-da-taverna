@@ -1,6 +1,5 @@
-<!-- role="banner": diz ao leitor de tela que esta é a barra principal do site -->
+<!-- role="banner": informa ao leitor de tela que esta é a barra principal do site -->
 <mat-toolbar class="barra-superior" role="banner">
-  <!-- Até 767 px os links somem e este botão abre o mesmo menu -->
   <button
     mat-icon-button
     class="botao-menu"
@@ -13,7 +12,7 @@
   <a class="nome-site" routerLink="/inicio">Limiar da Taverna</a>
 
   <nav class="links" aria-label="Navegação principal">
-    @for (item of itensMenu; track item.rota) {
+    @for (item of itensMenu(); track item.rota) {
       <a
         mat-button
         [routerLink]="item.rota"
@@ -29,16 +28,16 @@
 
   <button
     mat-button
-    [matMenuTriggerFor]="menuAlunos"
-    [attr.aria-label]="'Trocar aluno. Aluno atual: ' + (alunoAtual()?.nome ?? 'nenhum')"
+    [matMenuTriggerFor]="menuPerfis"
+    [attr.aria-label]="'Trocar perfil. Perfil atual: ' + nomePerfilAtual()"
   >
-    <mat-icon>person</mat-icon>
-    <span class="nome-aluno">{{ alunoAtual()?.nome ?? 'Sem aluno' }}</span>
+    <mat-icon>{{ iconePerfilAtual() }}</mat-icon>
+    <span class="nome-perfil">{{ nomePerfilAtual() }}</span>
   </button>
 </mat-toolbar>
 
 <mat-menu #menuNavegacao="matMenu">
-  @for (item of itensMenu; track item.rota) {
+  @for (item of itensMenu(); track item.rota) {
     <a mat-menu-item [routerLink]="item.rota">
       <mat-icon>{{ item.icone }}</mat-icon>
       <span>{{ item.rotulo }}</span>
@@ -46,16 +45,30 @@
   }
 </mat-menu>
 
-<mat-menu #menuAlunos="matMenu">
+<mat-menu #menuPerfis="matMenu">
+  <button mat-menu-item disabled>Área do Aluno</button>
   @for (aluno of alunos(); track aluno.id) {
     <button mat-menu-item (click)="selecionarAluno(aluno)">
-      <mat-icon>{{ aluno.id === alunoAtual()?.id ? 'check' : 'person' }}</mat-icon>
+      <mat-icon>{{ perfilAtual() === 'ALUNO' && aluno.id === alunoAtual()?.id ? 'check' : 'person' }}</mat-icon>
       <span>{{ aluno.nome }}</span>
     </button>
   } @empty {
     <button mat-menu-item (click)="carregarAlunos()">
       <mat-icon>refresh</mat-icon>
-      <span>Tentar novamente</span>
+      <span>Tentar carregar alunos</span>
+    </button>
+  }
+
+  <button mat-menu-item disabled>Área do Instrutor</button>
+  @for (instrutor of instrutores(); track instrutor.id) {
+    <button mat-menu-item (click)="selecionarInstrutor(instrutor)">
+      <mat-icon>{{ perfilAtual() === 'INSTRUTOR' && instrutor.id === instrutorAtual()?.id ? 'check' : 'school' }}</mat-icon>
+      <span>{{ instrutor.nome }}</span>
+    </button>
+  } @empty {
+    <button mat-menu-item (click)="carregarInstrutores()">
+      <mat-icon>refresh</mat-icon>
+      <span>Tentar carregar instrutores</span>
     </button>
   }
 </mat-menu>

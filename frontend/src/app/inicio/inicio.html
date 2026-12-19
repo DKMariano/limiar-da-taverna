@@ -1,8 +1,8 @@
-<h1>Bem-vindo ao Limiar da Taverna</h1>
-<p>Escola de RPG de mesa: cursos para quem joga e para quem mestra.</p>
+<h1>{{ tituloArea() }}</h1>
+<p>{{ descricaoArea() }}</p>
 
 <div class="cards">
-  @for (card of cards; track card.titulo) {
+  @for (card of cards(); track card.titulo) {
     <mat-card>
       <mat-card-header>
         <mat-icon mat-card-avatar>{{ card.icone }}</mat-icon>
@@ -12,15 +12,10 @@
         <p>{{ card.descricao }}</p>
       </mat-card-content>
       <mat-card-actions>
-        @if (card.rota) {
-          <a mat-raised-button class="btn-primary" [routerLink]="card.rota">
-            Abrir {{ card.titulo }}
-          </a>
-        } @else {
-          <button mat-raised-button disabled>Em breve</button>
-        }
+        <a mat-raised-button class="btn-primary" [routerLink]="card.rota">
+          Abrir {{ card.titulo }}
+        </a>
       </mat-card-actions>
     </mat-card>
   }
 </div>
-

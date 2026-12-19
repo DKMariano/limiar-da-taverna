@@ -21,4 +21,14 @@ export class MatriculaService {
     const corpo: MatriculaEntrada = { alunoId, cursoId };
     return this.httpClient.post<Matricula>(this.API, corpo);
   }
+
+  /**
+   * Cancela a matrícula. O back apaga também o progresso e as notas de quiz dela.
+   *
+   * @param matriculaId id da matrícula
+   * @returns conclui sem conteúdo (204)
+   */
+  cancelar(matriculaId: number): Observable<void> {
+    return this.httpClient.delete<void>(`${this.API}/${matriculaId}`);
+  }
 }

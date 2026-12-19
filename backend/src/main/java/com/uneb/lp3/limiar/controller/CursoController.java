@@ -50,12 +50,13 @@ public class CursoController {
     private final CursoService cursoService;
 
     /**
-     * Exemplo: GET /api/cursos?titulo=mesa&amp;categoria=MESTRAGEM&amp;status=PUBLICADO&amp;pagina=0&amp;tamanho=10
+     * Exemplo: GET /api/cursos?titulo=mesa&amp;categoria=MESTRAGEM&amp;status=PUBLICADO&amp;instrutorId=2&amp;pagina=0&amp;tamanho=10
      * Todos os parâmetros são opcionais.
      *
      * @param titulo    trecho do título
      * @param categoria categoria
      * @param status    status
+     * @param instrutorId ID do instrutor (opcional)
      * @param pagina    número da página (padrão 0)
      * @param tamanho   registros por página (padrão 10, máximo 50)
      * @return página de cursos (200)
@@ -65,10 +66,11 @@ public class CursoController {
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) CategoriaCurso categoria,
             @RequestParam(required = false) StatusCurso status,
+            @RequestParam(required = false) Long instrutorId,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "A página não pode ser negativa.") int pagina,
             @RequestParam(defaultValue = "10") @Min(value = 1, message = "O tamanho mínimo da página é 1.")
             @Max(value = 50, message = "O tamanho máximo da página é 50.") int tamanho) {
-        return cursoService.listar(titulo, categoria, status, pagina, tamanho);
+        return cursoService.listar(titulo, categoria, status, instrutorId, pagina, tamanho);
     }
 
     /**
