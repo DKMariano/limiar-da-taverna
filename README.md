@@ -14,11 +14,11 @@ Tema escolhido: **Plataforma de E-learning**.
 
 | Integrante | Nome | Responsabilidade principal |
 |---|---|---|
-| 1 | _(preencher nome)_ | Front-end: Conteúdo e Matrícula (módulos, aulas, catálogo) |
-| 2 | _(preencher nome)_ | Front-end: Jornada do Aluno (Meus cursos, Sala de aula, Quiz) |
+| 1 | Mirella Almeida Fernandes | Front-end: Conteúdo e Matrícula (módulos, aulas, catálogo) |
+| 2 | Lucy Lima Santos | Front-end: Jornada do Aluno (Meus cursos, Sala de aula, Quiz) |
 | 3 | Dimitrius Khouri Mariano dos Santos | Back-end e front-end base (CRUD de Curso, estrutura, tratamento de erros) |
-| 4 | _(preencher nome)_ | Back-end: Conteúdo e Matrícula |
-| 5 | _(preencher nome)_ | Back-end: Jornada do Aluno (progresso, quiz, meus cursos) |
+| 4 | Bruno Barreto da Mota | Back-end: Conteúdo e Matrícula |
+| 5 | Guilherme Souza Lopes | Back-end: Jornada do Aluno (progresso, quiz, meus cursos) |
 
 ---
 
