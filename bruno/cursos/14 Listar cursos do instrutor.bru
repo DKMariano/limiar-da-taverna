@@ -1,0 +1,23 @@
+meta {
+  name: 14 Listar cursos do instrutor
+  type: http
+  seq: 14
+}
+
+get {
+  url: http://localhost:8080/api/cursos?instrutorId=2&pagina=0&tamanho=10
+  body: none
+  auth: none
+}
+
+params:query {
+  instrutorId: 2
+  pagina: 0
+  tamanho: 10
+}
+
+docs {
+  Lista paginada somente com os cursos associados ao instrutor informado.
+  Na carga inicial, o instrutor 2 (Bruno Ferraz) possui os cursos 2 e 6.
+  Esperado: 200, conteudo contendo apenas cursos cujo instrutorId seja 2.
+}

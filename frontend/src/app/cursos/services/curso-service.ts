@@ -18,9 +18,14 @@ export class CursoService {
    * @param tamanho quantidade de cursos por página
    * @returns página de cursos em ordem de título
    */
-  listar(filtro: FiltroCursos, pagina: number, tamanho: number): Observable<Pagina<Curso>> {
+  listar(
+    filtro: FiltroCursos,
+    pagina: number,
+    tamanho: number,
+    instrutorId?: number,
+  ): Observable<Pagina<Curso>> {
     return this.httpClient.get<Pagina<Curso>>(this.API, {
-      params: { ...filtro, pagina, tamanho },
+      params: { ...filtro, pagina, tamanho, ...(instrutorId !== undefined ? { instrutorId } : {}) },
     });
   }
 

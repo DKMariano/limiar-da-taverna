@@ -32,4 +32,13 @@ public interface ResultadoQuizRepository extends JpaRepository<ResultadoQuiz, Lo
      * @return total de resultados desta matrícula que atingem a nota
      */
     long countByMatriculaIdAndNotaGreaterThanEqual(Long matriculaId, Integer nota);
+
+    /**
+     * Apaga todos os resultados de quiz da matrícula. Usado ao cancelar a matrícula, antes de
+     * removê-la, porque a chave estrangeira impede apagar a matrícula com registros ligados.
+     * Consulta gerada pelo nome: "delete ... where matricula.id = ?".
+     *
+     * @param matriculaId id da matrícula do aluno
+     */
+    void deleteByMatriculaId(Long matriculaId);
 }

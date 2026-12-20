@@ -45,4 +45,13 @@ public interface AulaConcluidaRepository extends JpaRepository<AulaConcluida, Lo
      */
     @Query("SELECT ac.aula.id FROM AulaConcluida ac WHERE ac.matricula.id = :matriculaId ORDER BY ac.aula.id")
     List<Long> buscarIdsDasAulas(@Param("matriculaId") Long matriculaId);
+
+    /**
+     * Apaga todas as aulas concluídas da matrícula. Usado ao cancelar a matrícula, antes de
+     * removê-la, porque a chave estrangeira impede apagar a matrícula com registros ligados.
+     * Consulta gerada pelo nome: "delete ... where matricula.id = ?".
+     *
+     * @param matriculaId id da matrícula do aluno
+     */
+    void deleteByMatriculaId(Long matriculaId);
 }

@@ -15,8 +15,10 @@ import com.uneb.lp3.limiar.model.Curso;
 import com.uneb.lp3.limiar.model.Matricula;
 import com.uneb.lp3.limiar.model.enums.StatusCurso;
 import com.uneb.lp3.limiar.repository.AlunoRepository;
+import com.uneb.lp3.limiar.repository.AulaConcluidaRepository;
 import com.uneb.lp3.limiar.repository.CursoRepository;
 import com.uneb.lp3.limiar.repository.MatriculaRepository;
+import com.uneb.lp3.limiar.repository.ResultadoQuizRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -39,6 +41,8 @@ public class MatriculaService {
     private final AlunoRepository alunoRepository;
     private final CursoRepository cursoRepository;
     private final MatriculaMapper matriculaMapper;
+    private final AulaConcluidaRepository aulaConcluidaRepository;
+    private final ResultadoQuizRepository resultadoQuizRepository;
 
     /**
      * Matricula o aluno no curso.
@@ -68,6 +72,27 @@ public class MatriculaService {
         matricula.setCurso(curso);
         matricula.setDataMatricula(LocalDate.now());
         return matriculaMapper.paraSaidaDTO(matriculaRepository.save(matricula));
+    }
+
+    /**
+     * Cancela a matrícula do aluno (o aluno se retira do curso).
+     *
+     * <p>Apaga primeiro as aulas concluídas e os resultados de quiz da matrícula, que apontam
+     * para ela, e só então a própria matrícula. Tudo na mesma transação: se algo falhar,
+     * nada é apagado. Depois disso o aluno pode se matricular de novo no curso (RN01),
+     * começando do zero.</p>
+     *
+     * @param matriculaId id da matrícula a cancelar
+     * @throws RegistroNaoEncontradoException se a matrícula não existir (404)
+     */
+    @Transactional
+    public void cancelar(Long matriculaId) {
+        Matricula matricula = matriculaRepository.findById(matriculaId)
+                .orElseThrow(() -> new RegistroNaoEncontradoException("Matrícula", matriculaId));
+
+        aulaConcluidaRepository.deleteByMatriculaId(matriculaId);
+        resultadoQuizRepository.deleteByMatriculaId(matriculaId);
+        matriculaRepository.delete(matricula);
     }
 
     /**

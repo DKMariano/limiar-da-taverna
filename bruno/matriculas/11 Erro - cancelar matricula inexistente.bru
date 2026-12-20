@@ -1,0 +1,15 @@
+meta {
+  name: 11 Erro - cancelar matricula inexistente
+  type: http
+  seq: 11
+}
+
+delete {
+  url: http://localhost:8080/api/matriculas/999
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 404 'Registro não encontrado: Matrícula com id 999.'
+}

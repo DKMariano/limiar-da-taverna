@@ -47,18 +47,19 @@ public class CursoService {
      * @param titulo    trecho do título (opcional)
      * @param categoria categoria (opcional)
      * @param status    status (opcional)
+     * @param instrutorId ID do instrutor (opcional)
      * @param pagina    número da página, começando em 0
      * @param tamanho   quantidade de registros por página
      * @return a página de cursos no formato da API
      */
     @Transactional(readOnly = true)
     public PaginaDTO<CursoSaidaDTO> listar(String titulo, CategoriaCurso categoria, StatusCurso status,
-                                           int pagina, int tamanho) {
+                                           Long instrutorId, int pagina, int tamanho) {
         String tituloFiltro = (titulo == null || titulo.isBlank()) ? null : titulo.trim();
         PageRequest paginacao = PageRequest.of(pagina, tamanho, Sort.by("titulo"));
 
         return PaginaDTO.de(
-                cursoRepository.buscarComFiltros(tituloFiltro, categoria, status, paginacao)
+                cursoRepository.buscarComFiltros(tituloFiltro, categoria, status, instrutorId, paginacao)
                         .map(cursoMapper::paraSaidaDTO));
     }
 

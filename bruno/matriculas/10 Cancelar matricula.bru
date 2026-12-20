@@ -1,0 +1,20 @@
+meta {
+  name: 10 Cancelar matricula
+  type: http
+  seq: 10
+}
+
+delete {
+  url: http://localhost:8080/api/matriculas/7
+  body: none
+  auth: none
+}
+
+docs {
+  Cancela a matrícula 7, criada pela requisição "01 Matricular aluno" (Caio no curso 2).
+  Rode a 01 antes, sem reiniciar o servidor.
+  Esperado: 204 sem corpo. O progresso e as notas de quiz dessa matrícula também são apagados.
+  Confira no H2: SELECT * FROM MATRICULA WHERE ID = 7; (nenhuma linha)
+  Rodando de novo, dá 404 (a matrícula não existe mais).
+  Depois disso o aluno pode se matricular de novo no curso (a 01 volta a dar 201).
+}

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -9,6 +9,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink } from '@angular/router';
+import { InstrutorService } from '../../instrutores/services/instrutor-service';
+import { PerfilService } from '../../shared/services/perfil-service';
 import { Pagina } from '../../shared/model/pagina';
 import { CategoriaPipe } from '../../shared/pipes/categoria-pipe';
 import { StatusPipe } from '../../shared/pipes/status-pipe';
@@ -41,8 +43,10 @@ import { CursoService } from '../services/curso-service';
   styleUrl: './cursos.scss',
   templateUrl: './cursos.html',
 })
-export class Cursos implements OnInit {
+export class Cursos {
   private readonly cursoService = inject(CursoService);
+  private readonly perfilService = inject(PerfilService);
+  private readonly instrutorService = inject(InstrutorService);
   private readonly avisoService = inject(AvisoService);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(NonNullableFormBuilder);
@@ -63,37 +67,55 @@ export class Cursos implements OnInit {
   private filtro: FiltroCursos = this.formFiltro.getRawValue();
   private indicePagina = 0;
   private tamanhoPagina = 5;
+  private instrutorId: number | undefined;
 
-  /** Carrega a primeira página ao abrir a tela. */
-  ngOnInit(): void {
-    this.carregar();
+  /**
+   * Aguarda o perfil e o instrutor selecionado. Na Área do Instrutor, a listagem
+   * recebe o ID do instrutor; o restante da tela continua sendo o componente existente.
+   */
+  constructor() {
+    effect(() => {
+      if (this.perfilService.perfilAtual() !== 'INSTRUTOR') {
+        this.router.navigateByUrl('/inicio');
+        return;
+      }
+
+      const instrutor = this.instrutorService.instrutorAtual();
+      if (instrutor && this.instrutorId !== instrutor.id) {
+        this.instrutorId = instrutor.id;
+        this.indicePagina = 0;
+        this.carregar();
+      }
+    });
   }
 
   /** Busca no back a página atual, com o filtro em uso. Chamado também depois de cada ação. */
   carregar(): void {
     this.pagina.set(null);
-    this.cursoService.listar(this.filtro, this.indicePagina, this.tamanhoPagina).subscribe({
-      next: (pagina) => {
-        // Excluiu o único curso da última página: volta para a página anterior.
-        if (pagina.conteudo.length === 0 && this.indicePagina > 0) {
-          this.indicePagina--;
-          this.carregar();
-          return;
-        }
-        this.pagina.set(pagina);
-      },
-      error: (erro) => {
-        // Página vazia no lugar do spinner, para a tela não ficar carregando para sempre.
-        this.pagina.set({
-          conteudo: [],
-          pagina: 0,
-          tamanho: this.tamanhoPagina,
-          totalElementos: 0,
-          totalPaginas: 0,
-        });
-        this.avisoService.erroAoCarregar(erro);
-      },
-    });
+    this.cursoService
+      .listar(this.filtro, this.indicePagina, this.tamanhoPagina, this.instrutorId)
+      .subscribe({
+        next: (pagina) => {
+          // Excluiu o único curso da última página: volta para a página anterior.
+          if (pagina.conteudo.length === 0 && this.indicePagina > 0) {
+            this.indicePagina--;
+            this.carregar();
+            return;
+          }
+          this.pagina.set(pagina);
+        },
+        error: (erro) => {
+          // Página vazia no lugar do spinner, para a tela não ficar carregando para sempre.
+          this.pagina.set({
+            conteudo: [],
+            pagina: 0,
+            tamanho: this.tamanhoPagina,
+            totalElementos: 0,
+            totalPaginas: 0,
+          });
+          this.avisoService.erroAoCarregar(erro);
+        },
+      });
   }
 
   /** Aplica o que foi preenchido no filtro e volta para a primeira página. */

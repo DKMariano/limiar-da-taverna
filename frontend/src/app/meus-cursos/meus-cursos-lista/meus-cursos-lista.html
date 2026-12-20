@@ -40,6 +40,14 @@
         >
           Abrir
         </a>
+        <button
+          mat-button
+          type="button"
+          (click)="cancelar.emit(curso)"
+          [attr.aria-label]="'Cancelar matrícula em ' + curso.cursoTitulo"
+        >
+          Cancelar matrícula
+        </button>
       </td>
     </ng-container>
 
